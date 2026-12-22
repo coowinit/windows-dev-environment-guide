@@ -1,0 +1,18 @@
+# 待验证 · 仅用于本机独立测试。已有默认主机时先核对，不要重复添加。
+<VirtualHost 127.0.0.1:80>
+    ServerName localhost
+    DocumentRoot "E:/xampp/htdocs"
+    <Location "/">
+        Require local
+    </Location>
+</VirtualHost>
+
+<VirtualHost 127.0.0.1:80>
+    ServerName coowin.test
+    DocumentRoot "E:/projects/coowin/public"
+    <Directory "E:/projects/coowin/public">
+        Options -Indexes +FollowSymLinks
+        AllowOverride FileInfo
+        Require local
+    </Directory>
+</VirtualHost>

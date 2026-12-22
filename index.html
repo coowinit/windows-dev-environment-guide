@@ -1,54 +1,2068 @@
 <!DOCTYPE html>
-<html lang="zh-CN"><head><meta charset="utf-8"/><meta content="width=device-width,initial-scale=1" name="viewport"/><title>Windows 开发环境搭建与恢复指南</title><link href="assets/css/style.css" rel="stylesheet"/><script defer="" src="assets/js/main.js"></script></head><body><header class="top"><a href="#top">DEV / WORKSTATION</a><span>实践指南 · V1.2.0</span></header><div class="layout" id="top"><aside><div class="nav-title">操作目录</div><nav><a href="#planning"><span>01</span>环境规划与备份</a><a href="#python"><span>02</span>Python 环境</a><a href="#nodejs"><span>03</span>Node.js 环境</a><a href="#git-github"><span>04</span>Git 与 GitHub</a><a href="#vscode"><span>05</span>VS Code 配置</a><a href="#powershell"><span>06</span>PowerShell 集成</a><a href="#xampp-php"><span>07</span>XAMPP / PHP / MariaDB</a><a href="#quick-start"><span>08</span>快速恢复指南</a><a href="#troubleshooting"><span>09</span>故障排查</a><a href="#acceptance"><span>10</span>环境验收清单</a><a href="#diagnostics"><span>11</span>环境自动检测</a><a href="#resources"><span>12</span>标准配置与维护说明</a></nav><a class="repo" href="https://github.com/coowinit/windows-dev-environment-guide">GitHub ↗</a></aside><main><div class="hero"><div class="kicker">WINDOWS DEVELOPMENT GUIDE / 2026.11</div><h1>Windows 开发环境<br/>搭建与恢复指南</h1><p>从系统重装到开发就绪。独立运行环境、统一开发工具、可复用的配置与真实故障排查记录。</p><div class="tags"><span>Python</span><span>Node.js</span><span>Git / GitHub</span><span>VS Code</span><span>XAMPP</span></div><a class="primary" href="#planning">开始搭建 ↓</a></div><div class="stats"><div><b>12</b><span>指南章节</span></div><div><b>13</b><span>核心扩展</span></div><div><b>04</b><span>配置模板</span></div></div><section class="chapter" id="planning"><div class="kicker">CHAPTER 01</div><h2>环境规划与备份</h2><p class="lead">先分离系统、工具与项目数据。</p><article><h3>目录与版本</h3><p>本次实测：Python 3.13.17、Node.js 24.22.3、Git 2.56.1.windows.1、VS Code 1.147.0、PHP 8.5.13、Apache 2.4.71、MariaDB 10.11.19、phpMyAdmin 5.2.3。版本仅为 2026-11-24 实测记录，并非最新版本推荐。项目保存在 E:\projects，XAMPP 位于 E:\xampp；其他机器按实际路径调整。</p></article><article><h3>恢复顺序</h3><p>备份项目和数据库 → 安装运行环境 → Git 认证 → 编辑器配置 → XAMPP → 项目验收。优先官方安装包；不必为统一目录移动已有项目。</p></article><article><h3>重装前先备份</h3><p>保留项目及隐藏 .git、配置、网站文件和数据库 SQL。检查独立备份介质，切勿误格式化数据盘。</p><a class="doc" href="docs/backup-checklist.md">打开完整备份清单 ↗</a></article><a class="doc" href="docs/planning.md">查看 Markdown 文档 ↗</a></section><section class="chapter" id="python"><div class="kicker">CHAPTER 02</div><h2>Python 环境</h2><p class="lead">独立虚拟环境，按项目管理依赖。</p><article><h3>安装</h3><p>从 https://www.python.org/downloads/windows/ 获取受支持版本的 Windows x64 安装程序，传统安装器勾选 Add python.exe to PATH。重新打开 CMD。</p><div class="code"><button class="copy" type="button">复制</button><pre><code>python --version
-py --version
+<html lang="zh-CN"><head><meta charset="utf-8"/><meta content="width=device-width,initial-scale=1" name="viewport"/><title>Windows 开发环境搭建与恢复指南</title><link href="assets/css/style.css" rel="stylesheet"/><script defer="" src="assets/js/main.js"></script></head><body><header class="top"><a href="#top">DEV / WORKSTATION</a><span>独立恢复正式发布版 · V1.5.4</span><button id="tocButton" type="button" aria-expanded="false" aria-controls="contents">目录</button><div id="readingTrack" aria-hidden="true"><i></i></div></header><div class="layout" id="top"><aside id="contents" aria-label="章节目录"><div class="nav-title">操作目录</div><nav><a href="#quick-start"><span>01</span>使用说明与恢复路线选择</a><a href="#environment-baseline"><span>02</span>原机环境档案与目录规划</a><a href="#backup-checklist"><span>03</span>重装前备份与完整性检查</a><a href="#powershell"><span>04</span>Windows 基础、PowerShell 与 PATH</a><a href="#python"><span>05</span>Python 与虚拟环境</a><a href="#nodejs"><span>06</span>Node.js 与 npm</a><a href="#git-github"><span>07</span>Git 与 GitHub</a><a href="#vscode"><span>08</span>VS Code 安装、配置与扩展</a><a href="#xampp-php"><span>09</span>XAMPP 安装与原环境迁移</a><a href="#php-config"><span>10</span>PHP 配置、扩展与性能优化</a><a href="#php-tools"><span>11</span>Composer 与 PHP 项目恢复</a><a href="#xdebug"><span>12</span>Xdebug 安装与断点调试</a><a href="#wordpress"><span>13</span>WordPress 与数据库恢复</a><a href="#sites"><span>14</span>多网站、虚拟主机与 WP-CLI</a><a href="#environment-check"><span>15</span>开发环境综合验收</a><a href="#troubleshooting"><span>16</span>故障排查与解决方法</a><a href="#cleanup"><span>17</span>临时文件清理与维护</a><a href="#reference"><span>18</span>命令速查、资源与版本记录</a></nav><a class="repo" href="report.html">打开检测报告 ↗</a></aside><main><div class="hero"><div class="kicker">WINDOWS DEVELOPMENT GUIDE / 2026.12</div><h1>Windows 开发环境<br>搭建与恢复指南</h1><p>从备份检查到站点验收，按手头保留的资料选择恢复路线。完整解压后即可离线阅读。</p><div class="tags"><span>Python</span><span>Node.js</span><span>Git / GitHub</span><span>VS Code</span><span>XAMPP</span></div><a class="primary" href="#quick-start">重装后快速恢复 ↓</a><a class="jump" href="#backup-checklist">重装前备份</a><a class="jump" href="#wordpress">恢复网站</a><a class="jump" href="#environment-check">综合验收</a><a class="jump" href="#troubleshooting">排查故障</a></div><div class="stats"><div><b>18</b><span>指南章节</span></div><div><b>03</b><span>恢复路线</span></div><div><b>16</b><span>参考扩展</span></div></div><div id="resume" hidden><span></span><a href="#top">继续阅读 →</a><button type="button">忽略</button></div><div class="finder"><label>恢复路线 <select id="route"><option value="">所有章节</option><option value="A">A · 保留数据盘</option><option value="B">B · 备份迁移</option><option value="C">C · 全新重建</option></select></label><label><input type="checkbox" id="multiSite"> 包含多站点</label><label>全文搜索 <input id="query" type="search" placeholder="命令、配置、报错"></label><button id="clearSearch">全部显示</button><div id="matches" aria-live="polite"></div></div><section class="chapter" id="quick-start"><div class="kicker">CHAPTER 01</div><h2>使用说明与恢复路线选择</h2><p><strong>开始前</strong>　确认这是本地开发机，保留旧目录和备份。先核对 ZIP，再完整解压并双击 index.html。示例中的路径按机器替换。</p>
+<article><h3>阅读提示</h3><p>左侧目录随当前章节更新。窄屏点顶部「目录」跳转。顶部细线只表示阅读位置，第 15 章清单单独记录验收。代码默认按宽度折行，点击「自动换行」可切换所有代码框，复制始终保留原文。重新打开首页时可选择继续阅读或忽略。浏览器无法保存本地偏好时，换行选择仅在当前页面有效。</p>
+</article><article><h3>从零开始 · 先验证下载文件</h3><p>下载 Release 附件，保留原 ZIP。以下示例假设 ZIP 位于 D:\dev-test。先在普通 Windows PowerShell 中运行，核对独立发布信息中的完整哈希。文件名或路径不同先修改第一行。哈希不同就停止，重新取得原附件。GitHub 自动生成的源码压缩包字节不同。</p>
+<div class="code"><span class="lang">PowerShell</span><button class="copy" type="button">复制</button><pre><code>$zip=&#39;D:\dev-test\windows-dev-environment-guide-V1.5.4.zip&#39;
+(Get-FileHash -LiteralPath $zip -Algorithm SHA256 -ErrorAction Stop).Hash</code></pre></div>
+<p>确认一致后，用资源管理器解压到空目录，不与旧版合并。切换到包含 index.html 的文件夹。每次开新窗口都重新定位。运行第 15 章联合检查前无需逐一重复各章已完成的检测。</p>
+<div class="scroll"><table>
+<thead>
+<tr>
+<th>顺序</th>
+<th>章节</th>
+<th>进入下一阶段的条件</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>1</td>
+<td>01–03</td>
+<td>包已核实，备份批次及缺失项已记录</td>
+</tr>
+<tr>
+<td>2</td>
+<td>04</td>
+<td>终端、权限、实际目录和 PATH 正确</td>
+</tr>
+<tr>
+<td>3</td>
+<td>05–08</td>
+<td>所需语言、编辑器及仓库可用</td>
+</tr>
+<tr>
+<td>4</td>
+<td>09–12</td>
+<td>服务、PHP、依赖、可选调试通过</td>
+</tr>
+<tr>
+<td>5</td>
+<td>13–14</td>
+<td>隔离副本、数据库及媒体对应</td>
+</tr>
+<tr>
+<td>6</td>
+<td>15</td>
+<td>保存综合报告，查看异常及跳过项</td>
+</tr>
+<tr>
+<td>7</td>
+<td>16–17</td>
+<td>修正并复测，临时入口已清理</td>
+</tr>
+<tr>
+<td>8</td>
+<td>18</td>
+<td>私下保存版本、验收记录和回滚位置</td>
+</tr>
+</tbody></table></div>
+<p>B 路线缺少旧程序时可直接在第 09 章改走 C。选择路线后勾选「包含多站点」查看第 14 章。第 16 章仍可访问。</p>
+</article><article><h3>第一次使用 · 先定位，再校验</h3><p>完整解压到网站外。打开含 index.html 的文件夹，在资源管理器地址栏输入 powershell 回车。以下命令只读。若第一项为 False，先检查是否多套了一层目录。</p>
+<div class="code"><span class="lang">PowerShell</span><button class="copy" type="button">复制</button><pre><code>$Guide = (Get-Location).Path
+Test-Path -LiteralPath .\scripts\verify-package.ps1
+$PSVersionTable.PSVersion
+Get-ExecutionPolicy
+Get-ExecutionPolicy -List</code></pre></div>
+<p>先检查 MachinePolicy、UserPolicy。受管设备或 AllSigned 环境按组织要求处理。个人机器若为 Restricted 且允许执行本地脚本，可仅在当前窗口运行 <code>Set-ExecutionPolicy -Scope Process -ExecutionPolicy RemoteSigned</code>。确认外部哈希、来源及脚本内容后，仅处理本包 scripts 直属的受阻脚本。无下载标记时不做改动。</p>
+<div class="code"><span class="lang">PowerShell</span><button class="copy" type="button">复制</button><pre><code>Get-ChildItem -LiteralPath .\scripts -File -Filter &#39;*.ps1&#39; | ForEach-Object {
+    if (Get-Item -LiteralPath $_.FullName -Stream Zone.Identifier -ErrorAction SilentlyContinue) {
+        Unblock-File -LiteralPath $_.FullName -ErrorAction Stop
+    }
+}</code></pre></div>
+<p>现在执行校验。若无完整汇总，或遇到红色错误，即使旧退出码为 0 也应停止。</p>
+<div class="code"><span class="lang">PowerShell</span><button class="copy" type="button">复制</button><pre><code>.\scripts\verify-package.ps1 -Strict
+$LASTEXITCODE</code></pre></div>
+<p>本版原始目录应为 67 个清单项（加上清单自身共 68 个文件），0 个异常，退出码 0。报告请另存包外。恢复路线筛选突出主要步骤，搜索覆盖全部章节；多站点可单独勾选，排障保留在各路线中。首次验收按第 15 章选择范围，尚未完成 Windows 实测时保留待验证。</p>
+</article><article><h3>先选路线，再执行命令</h3><div class="scroll"><table>
+<thead>
+<tr>
+<th>手头有什么</th>
+<th>第一件事</th>
+<th>恢复顺序</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>准备重装</td>
+<td><a href="#backup-checklist">先备份</a>，在第二介质试读和试导入</td>
+<td>02 → 03，验证后再重装</td>
+</tr>
+<tr>
+<td>A · 只重装系统，D、E 盘还在</td>
+<td>记录盘符和目录，保留 .git，不重新初始化</td>
+<td>02 → 04–08 → 09 迁移 → 10–13 → 15</td>
+</tr>
+<tr>
+<td>B · 换电脑，有成套备份</td>
+<td>核对文件和 SQL 是否来自同一批，先在副本操作</td>
+<td>02–08 → 09 迁移或新装 → 10–13 → 15</td>
+</tr>
+<tr>
+<td>C · 全新电脑，只有源码</td>
+<td>先找回依赖锁、环境变量、数据库和上传文件</td>
+<td>02 → 04–08 → 09 新装 → 10–13 → 15</td>
+</tr>
+<tr>
+<td>多站点</td>
+<td>第 13 章先完成隔离，按第 14 章创建域名映射</td>
+<td>13 → 14 → 每站分别验收</td>
+</tr>
+<tr>
+<td>环境已可用</td>
+<td><a href="#environment-check">综合验收</a>或<a href="#troubleshooting">按症状查找</a></td>
+<td>15 → 16 → 17</td>
+</tr>
+</tbody></table></div>
+<p>没有 SQL、上传文件或未推送的代码时，只能恢复现有资料覆盖的部分。不要用空站覆盖原站。无法确认生产连接是否隔离时停在第 13 章的首次访问之前。</p>
+</article><article><h3>重装后快速入口</h3><ol>
+<li><a href="#environment-baseline">确认盘符和版本</a>，<a href="#powershell">核对 PATH</a>。没有 E 盘先确定实际安装根目录。</li>
+<li>逐项恢复 <a href="#python">Python</a>、<a href="#nodejs">Node</a>、<a href="#git-github">Git</a>、<a href="#vscode">编辑器</a>。没有对应项目可跳过语言模块。</li>
+<li><a href="#xampp-php">启动服务</a> → <a href="#php-config">PHP 基础配置</a> → <a href="#php-tools">Composer</a> → <a href="#xdebug">可选断点</a>。此时先做第 15 章纯 PHP 检查。</li>
+<li><a href="#wordpress">恢复站点</a>，必要时<a href="#sites">建立多站点</a>。最后<a href="#environment-check">检查实际功能</a>、<a href="#cleanup">清理临时页面</a>、<a href="#reference">保存恢复记录</a>。</li>
+</ol>
+</article><article><h3>阅读约定</h3><p>在 PowerShell 中先用 Set-Location 切换到解压后含 index.html 的目录，脚本示例均以此为起点。每个代码框标注执行环境。CMD 与 PowerShell 不混用，INI、JSON、PHP 代码写入指定文件。占位符 YOUR_…、OWNER、REPO 和示例盘符必须替换。复制整段之前先读完，出现失败停止本段。安装器、依赖、远程认证需要网络，阅读指南与查看示例报告可离线完成。</p>
+</article><div class="end"><strong>完成标准　</strong>能说明选择哪条路线、恢复目标及仍缺的资料。</div><div class="steps"><a href="#quick-start">选择路线</a><a href="#environment-baseline">下一章 · 原机环境档案与目录规划</a>
+</div><a class="doc" href="docs/quick-start.md">查看 Markdown 原文 ↗</a>　<a class="doc" href="#top">返回顶部 ↑</a></section><section class="chapter" id="environment-baseline"><div class="kicker">CHAPTER 02</div><h2>原机环境档案与目录规划</h2><p><strong>开始前</strong>　在原机仍可使用时补录安装包来源和版本。重装后按实际盘符恢复映射。</p>
+<article><h3>三类恢复目标</h3><div class="scroll"><table>
+<thead>
+<tr>
+<th>目标</th>
+<th>先找齐</th>
+<th>有缺口时</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>精确复原</td>
+<td>停服备份、原始安装资源、匹配 DLL、证书、锁文件及同批数据</td>
+<td>找不到相同构建时标为未复原</td>
+</tr>
+<tr>
+<td>兼容恢复</td>
+<td>满足项目约束的版本、锁文件、站点和数据库</td>
+<td>在副本测试，记录偏差</td>
+</tr>
+<tr>
+<td>全新开发</td>
+<td>选定运行时与新建项目</td>
+<td>缺少历史数据时只验收新环境</td>
+</tr>
+</tbody></table></div>
+<p>给每个资源登记「本地已核实 / 可重新取得 / 缺失」，核对架构与哈希。版本档案仅记录当时环境，不保证历史安装包仍可下载。</p>
+<p>准确复原要有旧程序目录或对应安装包、项目、配置和数据库。兼容重建可选项目支持的新版本，再按第 15 章重新验收。以下是原机记录，未知版本不要推测。安装程序、数据库、私钥、真实项目和 DLL 均不随指南分发。</p>
+<div class="scroll"><table>
+<thead>
+<tr>
+<th>组件与实测版本</th>
+<th>来源及位置</th>
+<th>恢复和验证</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>Windows 10 / Windows PowerShell 5.1</td>
+<td>原机系统</td>
+<td>确认系统架构、账号权限和磁盘</td>
+</tr>
+<tr>
+<td>Python 3.13.17</td>
+<td>Windows 安装器或管理器</td>
+<td>用 sys.executable 补录路径，逐项目重建</td>
+</tr>
+<tr>
+<td>Node.js 24.22.3</td>
+<td>x64 MSI</td>
+<td>核对 engines 和锁文件</td>
+</tr>
+<tr>
+<td>Git 2.56.1.windows.1</td>
+<td>Git for Windows</td>
+<td>另行恢复身份与认证</td>
+</tr>
+<tr>
+<td>VS Code 1.151.1</td>
+<td>原机 D:\Program Files\Microsoft VS Code</td>
+<td>重装后合并设置，扩展版本另存</td>
+</tr>
+<tr>
+<td>XAMPP 控制面板 3.3.0</td>
+<td>原机整目录迁移至 E:\xampp</td>
+<td>Apache 2.4.71、MariaDB 10.11.19、phpMyAdmin 5.2.3</td>
+</tr>
+<tr>
+<td>PHP 8.5.13</td>
+<td>E:\xampp\php，TS x64 VS17，API 20250925</td>
+<td>CLI 与 apache2handler 应读同一 php.ini</td>
+</tr>
+<tr>
+<td>Xdebug 3.5.3 / PHP Debug 1.40.2</td>
+<td>php\ext\php_xdebug.dll 与 VS Code 扩展</td>
+<td>仅开发模式，Intelephense 1.18.5</td>
+</tr>
+<tr>
+<td>Composer 2.11.4</td>
+<td>每用户安装，%LOCALAPPDATA%\ComposerSetup\bin</td>
+<td>用锁文件恢复 psr/log 3.0.2</td>
+</tr>
+<tr>
+<td>WordPress 7.2</td>
+<td>原机 htdocs 根站，localhost</td>
+<td>网站 +00:00，PHP 启动 Asia/Shanghai，具体按业务设定</td>
+</tr>
+</tbody></table></div>
+</article><article><h3>私人恢复档案</h3><p>原机 2026-11-24 基线与 2026-12-22 专项分开记录。原安装包是否保留和哈希未确认。把 <a href="configs/recovery-inventory.csv">空白档案</a> 另存到私人介质，记录每个项目的运行版本、来源、目标盘符、归档位置、依赖锁和最近验证日期。<a href="#reference">官方入口</a>集中在第 18 章。</p>
+<div class="scroll"><table>
+<thead>
+<tr>
+<th>原机路径或端口</th>
+<th>换机时联动检查</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>E:\projects、D:\dev-test</td>
+<td>仓库 remote、虚拟环境、调试目录、脚本位置</td>
+</tr>
+<tr>
+<td>E:\xampp</td>
+<td>httpd.conf、httpd-xampp.conf、vhosts、my.ini、PHP 路径、CA、编辑器和 Composer</td>
+</tr>
+<tr>
+<td>80 / 443 / 3306</td>
+<td>Apache HTTP、可选 HTTPS、数据库。端口已占用先查 PID</td>
+</tr>
+<tr>
+<td>9003 / 5500</td>
+<td>Xdebug 与静态预览，避免与其他服务冲突</td>
+</tr>
+</tbody></table></div>
+<p>保留旧盘时不要把整份 PATH 覆盖到新系统。原机曾使用本地代理，恢复联网前确认代理实际运行情况。离线安装包集中存放在独立介质，记录版本、来源与哈希。</p>
+</article><article><h3>恢复材料逐项核对</h3><p>参照<a href="examples/recovery-inventory.csv">已填写示例</a>另存空表。先在原机记录安装源、SHA-256 和版本。每站单独登记 SQL、站点文件、uploads、表前缀、库名、域名及同批次编号，凭据只记录保管位置。查不到安装包时填「缺失」，不要推测。若已重装，在副本上补录可验证的信息。</p>
+<ul>
+<li>精确恢复需要停服后完整的 XAMPP、Apache 配置与证书、PHP 及 ext、Xdebug DLL、CA 文件、MariaDB 程序与 my.ini、SQL 和站点文件。另存 VC 运行库安装来源和架构。</li>
+<li>兼容重建记录每项版本差异。先验证依赖锁、PHP 扩展和站点，再决定是否接受新基线。无数据库或媒体的项目只记录已恢复部分。</li>
+</ul>
+</article><div class="end"><strong>完成标准　</strong>选定准确复原或兼容重建，标记所有变化的盘符、目录和端口。</div><div class="steps"><a href="#quick-start">上一章 · 使用说明与恢复路线选择</a><a href="#quick-start">选择路线</a><a href="#backup-checklist">下一章 · 重装前备份与完整性检查</a>
+</div><a class="doc" href="docs/environment-baseline.md">查看 Markdown 原文 ↗</a>　<a class="doc" href="#top">返回顶部 ↑</a></section><section class="chapter" id="backup-checklist"><div class="kicker">CHAPTER 03</div><h2>重装前备份与完整性检查</h2><p><strong>开始前</strong>　需要可读的私人备份介质。已重装时将本章当作缺失项清单，不写入旧盘。</p>
+<p>本清单是重装前的人工准备指南，不是本次已经执行的自动备份记录。备份应放在不会被格式化的磁盘和另一个独立介质中；不要只依赖同一硬盘。真实配置、网站数据及报告不得放入公开仓库。</p>
+<div class="scroll"><table>
+<thead>
+<tr>
+<th>检查</th>
+<th>对象</th>
+<th>位置示例</th>
+<th>恢复原则</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>[ ]</td>
+<td>开发项目</td>
+<td><code>E:\projects</code>（实际项目路径为准）</td>
+<td>保留隐藏的 <code>.git</code>、未提交文件和本地分支</td>
+</tr>
+<tr>
+<td>[ ]</td>
+<td>Python 项目</td>
+<td>源码、requirements.txt 或 pyproject.toml 与锁文件</td>
+<td>重建 .venv，不复制旧解释器环境</td>
+</tr>
+<tr>
+<td>[ ]</td>
+<td>Node.js 项目</td>
+<td>源码、package.json、package-lock.json</td>
+<td>按项目要求恢复依赖，不备份 node_modules</td>
+</tr>
+<tr>
+<td>[ ]</td>
+<td>Git</td>
+<td><code>%USERPROFILE%\.gitconfig</code>、其他 include 配置</td>
+<td>检查路径与身份后合并；重新认证</td>
+</tr>
+<tr>
+<td>[ ]</td>
+<td>VS Code</td>
+<td><code>%APPDATA%\Code\User\settings.json</code>、keybindings.json、snippets</td>
+<td>先备份新环境配置，再按需合并</td>
+</tr>
+<tr>
+<td>[ ]</td>
+<td>VS Code 扩展</td>
+<td>vscode-extensions.txt</td>
+<td>记录 ID，按需重装</td>
+</tr>
+<tr>
+<td>[ ]</td>
+<td>XAMPP</td>
+<td>程序目录及 Apache、PHP、MariaDB 配置</td>
+<td>同版本迁移；检查绝对路径、服务与依赖</td>
+</tr>
+<tr>
+<td>[ ]</td>
+<td>PHP</td>
+<td><code>E:\xampp\php\php.ini</code></td>
+<td>按目标版本合并，不盲目覆盖</td>
+</tr>
+<tr>
+<td>[ ]</td>
+<td>Apache</td>
+<td><code>E:\xampp\apache\conf</code></td>
+<td>核对虚拟主机、证书路径、端口及 DocumentRoot</td>
+</tr>
+<tr>
+<td>[ ]</td>
+<td>MariaDB</td>
+<td>实际使用的 my.ini、SQL 导出</td>
+<td>优先逻辑备份，验证可导入</td>
+</tr>
+<tr>
+<td>[ ]</td>
+<td>WordPress</td>
+<td>网站文件、uploads、wp-config.php、数据库 SQL</td>
+<td>文件和数据库同批次备份，保护密码</td>
+</tr>
+<tr>
+<td>[ ]</td>
+<td>Windows PATH</td>
+<td>用户和系统 PATH、工具实际路径</td>
+<td>仅恢复需要且存在的目录</td>
+</tr>
+<tr>
+<td>[ ]</td>
+<td>登录与密钥</td>
+<td>GitHub、主机、SSH、API 等</td>
+<td>使用安全渠道单独保管，重新认证</td>
+</tr>
+</tbody></table></div>
+<article><h3>已重装 · 只读取旧备份</h3><p>不要将新环境导出到旧盘。先在另一介质复制现有备份。通过第 01 章检查后，在指南根目录对备份副本执行下列只读示例。站点目录应直接包含 wp-config.php。每站依次对应一份 SQL；按自己的目录和批次替换。</p>
+<div class="code"><span class="lang">PowerShell</span><button class="copy" type="button">复制</button><pre><code>$plan=@{
+ Root=&#39;F:\private-backup&#39;
+ WordPressSites=@(&#39;projects/demo&#39;)
+ SqlFiles=@(&#39;demo.sql&#39;)
+}
+.\scripts\check-backup.ps1 @plan
+$LASTEXITCODE</code></pre></div>
+<p>核对 wp-config.php 非空，主题、插件和 uploads 目录存在，比较文件数与字节数。外部存储或确认无本地媒体的站点可加 <code>-ExternalMediaSites @(&#39;projects/demo&#39;)</code>，另核对远端备份。空目录会提醒复核。按下方 ExpectedHashes 示例加入独立记录的 SQL 哈希。将<a href="configs/site-recovery.csv">站点对照表</a>复制到私人目录填写。无原始记录时标记未知，不用现有文件反推原始哈希。第 13 章试导入后再核实业务数据。</p>
+</article><article><h3>重装前 · 生成独立备份</h3><p>下方导出和保存清单的动作在原机完成。已重装者仅参考目录布局及只读核对命令，跳过写入备份盘的命令。</p>
+</article><article><h3>实用命令（PowerShell）</h3><p>在私人备份目录中执行，勿在公开仓库运行导出命令：</p>
+<div class="code"><span class="lang">PowerShell</span><button class="copy" type="button">复制</button><pre><code>code --list-extensions | Set-Content -Encoding UTF8 vscode-extensions.txt
+[Environment]::GetEnvironmentVariable(&#39;Path&#39;,&#39;User&#39;)
+[Environment]::GetEnvironmentVariable(&#39;Path&#39;,&#39;Machine&#39;)</code></pre></div>
+<p>在各 Git 项目根目录使用 <code>git status</code>、<code>git branch -vv</code> 检查未提交内容与未推送提交。仅远程仓库不能替代这些本地数据的备份。数据库导出方法见 <a href="#wordpress">数据库恢复</a>。</p>
+</article><article><h3>重装前最终确认</h3><ul>
+<li>□  核对安装目标磁盘和分区，避免误格式化数据盘。</li>
+<li>□  在独立介质打开几个实际文件，核对大小和目录数量；重要数据库在独立测试库验证导入。</li>
+<li>□  确认能够登录 GitHub 等必要账户，保留双因素认证恢复方式。</li>
+<li>□  私人配置和密钥加密存放；不要上传完整 phpinfo、数据库 SQL、Token 或真实报告。</li>
+<li>□  记录软件版本、安装路径及项目最低运行版本。</li>
+</ul>
+</article><article><h3>保管位置</h3><div class="scroll"><table>
+<thead>
+<tr>
+<th>处理方式</th>
+<th>数据和位置</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>私人加密备份</td>
+<td>.env、.env.local、wp-config.php、SQL、SSH 私钥和 config、私有证书、认证恢复方式。不要提交，即使仓库私有。</td>
+</tr>
+<tr>
+<td>审核后随项目保存</td>
+<td>.editorconfig、composer.json、应用的 composer.lock、脱敏 .env.example、项目 .vscode/launch.json 和 settings.json。排除凭据与个人绝对路径。</td>
+</tr>
+<tr>
+<td>系统配置单独备份</td>
+<td>C:\Windows\System32\drivers\etc\hosts、Apache conf\extra\httpd-vhosts.conf、SSL 配置、证书路径、Xdebug 配置。恢复时比对后合并。</td>
+</tr>
+<tr>
+<td>可重建</td>
+<td>有完整依赖声明、锁文件和可用来源时重建 vendor、node_modules 和 .venv。手工改过的依赖先保留差异。</td>
+</tr>
+</tbody></table></div>
+</article><article><h3>私人介质布局示例</h3><div class="code"><span class="lang">文本示例</span><button class="copy" type="button">复制</button><pre><code>F:\private-backup
+  projects\demo\                 含隐藏文件和同批 uploads
+  xampp\php\php.ini              及完整程序和 ext
+  xampp\apache\conf\httpd.conf
+  database\demo.sql
+  settings\extensions-versioned.txt
+  settings\recovery-inventory.csv</code></pre></div>
+<p>先用 Get-FileHash 对原始导出文件取值，存到独立介质。将示例哈希替换为原始值，多个站点将所有文件名列入 SqlFiles，并为每个文件加一项哈希。目录和哈希键相对备份根，SqlFiles 只写所选数据库目录直属文件名。压缩 SQL 的哈希必须取自同一压缩文件。</p>
+<div class="code"><span class="lang">PowerShell</span><button class="copy" type="button">复制</button><pre><code>$plan = @{
+ Root=&#39;F:\private-backup&#39;
+ DatabaseDir=&#39;database&#39;
+ RequireSql=$true
+ SqlFiles=@(&#39;demo.sql&#39;)
+ ExpectedHashes=@{&#39;database\demo.sql&#39;=&#39;YOUR_SOURCE_SHA256&#39;}
+}
+.\scripts\check-backup.ps1 @plan
+$LASTEXITCODE</code></pre></div>
+<p>目录外的示例 SQL 不计数。未列出站点名时仅盘点并提示 WARN。0 只证明所选项目满足文件检查，不能证明备份可导入。先按第 13 章在隔离空库试恢复并比对数据，再决定是否重装。</p>
+</article><article><h3>只读盘点 · 先验证再格式化</h3><p>建议在备份根目录建立 projects、xampp、database、settings 四个子目录。先停止站点业务写入并导出数据库，再退出数据库及 Apache 后复制程序目录。不要在唯一副本上直接启动服务。下面路径都相对备份根目录，按实际布局调整。先读第 04 章的脚本说明，先确认根目录和子目录不是链接。脚本只在终端列出结果，路径也属于私人信息。</p>
+<div class="code"><span class="lang">PowerShell</span><button class="copy" type="button">复制</button><pre><code>$root = &#39;F:\private-backup&#39;
+.\scripts\check-backup.ps1 -Root $root -Required @(&#39;projects&#39;,&#39;xampp&#39;,&#39;database&#39;,&#39;settings&#39;,&#39;xampp\php\php.ini&#39;) -HashFiles @(&#39;xampp\php\php.ini&#39;,&#39;xampp\apache\conf\httpd.conf&#39;) -RequireSql -SqlFiles @(&#39;demo.sql&#39;)
+$LASTEXITCODE</code></pre></div>
+<p>脚本统计文件、大小、依赖清单、非空 SQL/SQL.GZ 和选定文件哈希，跳过链接。项目不含数据库时去掉 -RequireSql、-SqlFiles 和 SQL 哈希项，并调整 -Required 清单。压缩包需先解压到私有位置。0 表示所列检查通过，1 需复核，2 有缺失，红色异常代表检查中断。对比源文件哈希，检查隐藏文件和未提交改动，按第 13 章在隔离空库试导入。另存版本清单。</p>
+<div class="code"><span class="lang">PowerShell</span><button class="copy" type="button">复制</button><pre><code>&amp; {
+ $file=&#39;F:\private-backup\settings\extensions-versioned.txt&#39;
+ $ids=@(code.cmd --list-extensions --show-versions)
+ if($LASTEXITCODE -or !$ids.Count){throw &#39;Inventory unavailable&#39;}
+ $ids | Out-File -LiteralPath $file -Encoding UTF8 -NoClobber -ErrorAction Stop
+}</code></pre></div>
+</article><div class="end"><strong>完成标准　</strong>已在另一介质验证项目文件、数据库恢复和账号找回方式。缺失项记录清楚。</div><div class="steps"><a href="#environment-baseline">上一章 · 原机环境档案与目录规划</a><a href="#quick-start">选择路线</a><a href="#powershell">下一章 · Windows 基础、PowerShell 与 PATH</a>
+</div><a class="doc" href="docs/backup-checklist.md">查看 Markdown 原文 ↗</a>　<a class="doc" href="#top">返回顶部 ↑</a></section><section class="chapter" id="powershell"><div class="kicker">CHAPTER 04</div><h2>Windows 基础、PowerShell 与 PATH</h2><p><strong>开始前</strong>　普通用户打开 Windows PowerShell。编辑 hosts 或处理系统服务时才按需提升权限。</p>
+<article><h3>哪个窗口，哪个目录</h3><p>Win+R 输入 powershell 打开 Windows PowerShell，输入 cmd 打开命令提示符。另装 PowerShell 7 时用 pwsh。系统 PATH 的改动需重启终端。以下操作在解压目录执行，路径换成含 index.html 的实际目录。</p>
+<div class="code"><span class="lang">PowerShell</span><button class="copy" type="button">复制</button><pre><code>$Guide = &#39;D:\tools\windows-dev-environment-guide&#39;
+Set-Location -LiteralPath $Guide -ErrorAction Stop
+Get-Location
+Test-Path -LiteralPath &#39;.\scripts\check-environment.ps1&#39;
+$PSVersionTable.PSVersion
+Get-ExecutionPolicy -List</code></pre></div>
+<p>Test-Path 应为 True。后续脚本从此目录运行，切换过项目时先执行 Set-Location -LiteralPath $Guide。新窗口需重设变量。原生命令后立即读取 $LASTEXITCODE。PowerShell 自身命令看错误及 $?。前置工具还没装时跳过对应检查。</p>
+</article><article><h3>下载脚本被阻止</h3><p>审阅并确认脚本可信后，使用 <code>Unblock-File -LiteralPath &quot;.\scripts\verify-package.ps1&quot;</code>。不要降低全局执行策略或绕过组织策略。详见 <a href="#environment-check">检测工具</a>。</p>
+<p>先看有效策略及各作用域。MachinePolicy 或 UserPolicy 有值时服从组织规定。AllSigned 要求可信签名，受管理电脑请联系管理员。Restricted 不允许运行脚本，仅解除下载标记无效。个人电脑获允许时可在当前窗口使用下方临时设置，关闭窗口即失效。已允许执行则跳过。</p>
+<div class="code"><span class="lang">PowerShell</span><button class="copy" type="button">复制</button><pre><code>Set-ExecutionPolicy -Scope Process -ExecutionPolicy RemoteSigned
+Get-ExecutionPolicy</code></pre></div>
+<p>RemoteSigned 下先核对发布 ZIP 的哈希和来源，阅读脚本。对已核实、仍有下载标记的单个文件解除锁定，下例仅用于校验脚本。其他脚本按需逐个替换文件名。再返回第 01 章运行严格校验。红色异常时不要沿用之前的退出码。</p>
+<div class="code"><span class="lang">PowerShell</span><button class="copy" type="button">复制</button><pre><code>Unblock-File -LiteralPath .\scripts\verify-package.ps1</code></pre></div>
+</article><article><h3>常用命令对照</h3><div class="scroll"><table>
+<thead>
+<tr>
+<th>操作</th>
+<th>CMD</th>
+<th>PowerShell</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>查找程序</td>
+<td><code>where python</code></td>
+<td><code>where.exe python</code></td>
+</tr>
+<tr>
+<td>切换磁盘与目录</td>
+<td><code>cd /d E:\projects</code></td>
+<td><code>cd E:\projects</code></td>
+</tr>
+<tr>
+<td>PATH</td>
+<td><code>echo %PATH%</code></td>
+<td><code>$env:PATH</code></td>
+</tr>
+<tr>
+<td>用户目录</td>
+<td><code>echo %USERPROFILE%</code></td>
+<td><code>$HOME</code></td>
+</tr>
+<tr>
+<td>激活 venv</td>
+<td><code>.venv\Scripts\activate.bat</code></td>
+<td><code>.\.venv\Scripts\Activate.ps1</code></td>
+</tr>
+<tr>
+<td>外部程序退出码</td>
+<td><code>echo %ERRORLEVEL%</code></td>
+<td><code>$LASTEXITCODE</code></td>
+</tr>
+<tr>
+<td>目录内容</td>
+<td><code>dir</code></td>
+<td><code>Get-ChildItem</code></td>
+</tr>
+</tbody></table></div>
+<p><code>RemoteSigned</code> 只建议用于有此需求且允许修改策略的个人机器；CurrentUser 不需要管理员权限，不代表完整的安全边界。组织组策略优先。仅需 npm 时也可直接运行 <code>npm.cmd</code> / <code>npx.cmd</code>，无需改执行策略。</p>
+<p>下载脚本先检查内容与来源；使用以下命令查看是否存在 Zone.Identifier，再按需解除指定文件的锁定。</p>
+<div class="code"><span class="lang">PowerShell</span><button class="copy" type="button">复制</button><pre><code>Get-Item -LiteralPath &quot;.\scripts\verify-package.ps1&quot; -Stream *</code></pre></div>
+<p>PATH 修改后要重新启动终端；VS Code 可能继承旧环境，需关闭所有窗口重新打开。环境变量中只添加目录，不添加 exe 文件。外部程序 stderr 和退出码的实际案例见 <a href="#environment-check">检测工具</a> 与 <a href="docs/validation.md">验证记录</a>。</p>
+</article><article><h3>PATH 与终端定位 · 待验证</h3><p>Win+R → sysdm.cpl → 高级 → 环境变量。系统 Path 影响全机，用户 Path 影响当前用户。先备份两者，保留有用的路径，只添加需要的目录。当前进程继承启动时环境；多版本时检查实际顺序以及别名、函数和脚本的优先级。重开全部 VS Code 窗口再测。</p>
+<div class="code"><span class="lang">PowerShell</span><button class="copy" type="button">复制</button><pre><code>$PSVersionTable.PSVersion
+$env:Path -split &#39;;&#39;
+Get-Command php,python,npm -All
+where.exe php
+where.exe python
+php --ini
+python -c &quot;import sys; print(sys.executable)&quot;</code></pre></div>
+<p>如果调整过策略，恢复时按事先记录的 CurrentUser 值操作。仅当原值是 Undefined，才用以下命令撤销个人覆盖。组织策略保持不变。</p>
+<div class="code"><span class="lang">PowerShell</span><button class="copy" type="button">复制</button><pre><code>Set-ExecutionPolicy -Scope CurrentUser -ExecutionPolicy Undefined</code></pre></div>
+</article><article><h3>安装 Node 后再判断执行策略</h3><p>如果 npm 在 CMD 正常、PowerShell 报 PSSecurityException，先检查策略。个人开发机可选择 CurrentUser RemoteSigned；组织策略不可绕过。不想改变策略时使用 npm.cmd。</p>
+<div class="code"><span class="lang">PowerShell</span><button class="copy" type="button">复制</button><pre><code>Get-ExecutionPolicy -List
+Get-ExecutionPolicy -Scope CurrentUser</code></pre></div>
+<p>待验证 · 先记录原值，优先直接运行以下命令，成功即可跳过策略修改。</p>
+<div class="code"><span class="lang">PowerShell</span><button class="copy" type="button">复制</button><pre><code>npm.cmd --version
+npx.cmd --version</code></pre></div>
+<p>注意 · 仅在个人电脑确有需要并获允许时单独执行，执行后复查策略并重试 npm --version。</p>
+<div class="code"><span class="lang">PowerShell</span><button class="copy" type="button">复制</button><pre><code>Set-ExecutionPolicy -Scope CurrentUser -ExecutionPolicy RemoteSigned</code></pre></div>
+</article><div class="end"><strong>完成标准　</strong>能定位指南根目录，知道如何检查版本、脚本策略和实际可执行文件。</div><div class="steps"><a href="#backup-checklist">上一章 · 重装前备份与完整性检查</a><a href="#quick-start">选择路线</a><a href="#python">下一章 · Python 与虚拟环境</a>
+</div><a class="doc" href="docs/powershell.md">查看 Markdown 原文 ↗</a>　<a class="doc" href="#top">返回顶部 ↑</a></section><section class="chapter" id="python"><div class="kicker">CHAPTER 05</div><h2>Python 与虚拟环境</h2><p><strong>开始前</strong>　旧项目先找依赖声明。没有声明时在原机确认解释器后先导出，避免重装后丢失版本。</p>
+<article><h3>安装</h3><p>待验证 · 新装可用 <a href="https://docs.python.org/3/using/windows.html">Python Install Manager</a>，执行 <code>py list</code> 查看版本，需要 3.13 时用 <code>py install 3.13</code> 与 <code>py -3.13 --version</code> 核对。传统启动器不适用管理器安装命令。按项目要求选择版本。</p>
+<p>从 <a href="https://www.python.org/downloads/windows/">https://www.python.org/downloads/windows/</a> 获取受支持版本的 Windows x64 安装程序，传统安装器勾选 Add python.exe to PATH。重新打开 CMD。下面示例使用 py 启动器，若无 py，请用已核实的 python 或指定完整解释器路径。</p>
+<div class="code"><span class="lang">CMD</span><button class="copy" type="button">复制</button><pre><code>python --version
 where python
-python -m pip --version
-python -m pip install --upgrade pip</code></pre></div></article><article><h3>项目测试（CMD）</h3><p>在一个新的空测试目录中执行；虚拟环境内 pip 与全局 pip 独立。</p><div class="code"><button class="copy" type="button">复制</button><pre><code>mkdir D:\dev-test\python-test
+python -m pip --version</code></pre></div>
+</article><article><h3>没有 py 时 · 安装 Python 后使用</h3><p>已安装解释器但没有 py 时，先用 where.exe python 和安装器记录确认真实路径，不选商店别名。以下整段替代后面的 requirements.txt 恢复命令。在项目根执行，先将旧 .venv 退出、关闭并另存。示例路径按实际版本修改。</p>
+<div class="code"><span class="lang">PowerShell</span><button class="copy" type="button">复制</button><pre><code>&amp; {
+ $ErrorActionPreference=&#39;Stop&#39;
+ $python=&quot;$env:LOCALAPPDATA\Programs\Python\Python313\python.exe&quot;
+ if(!(Test-Path -LiteralPath $python -PathType Leaf)){throw &#39;Check interpreter path&#39;}
+ if((Test-Path .venv) -or !(Test-Path requirements.txt -PathType Leaf)){throw &#39;Review project and old environment&#39;}
+ &amp; $python -c &quot;import sys; print(sys.executable,sys.version)&quot;
+ if($LASTEXITCODE){throw &#39;Interpreter unavailable&#39;}
+ &amp; $python -m venv .venv
+ if($LASTEXITCODE){throw &#39;Cannot create venv&#39;}
+ &amp; .\.venv\Scripts\python.exe -m pip install -r requirements.txt
+ if($LASTEXITCODE){throw &#39;Install failed&#39;}
+ &amp; .\.venv\Scripts\python.exe -m pip check
+ if($LASTEXITCODE){throw &#39;Dependency conflict&#39;}
+}</code></pre></div>
+</article><article><h3>项目测试（CMD）</h3><p>在一个新的空测试目录中执行；虚拟环境内 pip 与全局 pip 独立。</p>
+<div class="code"><span class="lang">CMD</span><button class="copy" type="button">复制</button><pre><code>mkdir D:\dev-test\python-test
 cd /d D:\dev-test\python-test
-python -m venv .venv
+py -3.13 -m venv .venv
 .venv\Scripts\activate
 python -m pip install requests
-python -c "import requests; print(requests.__version__)"
-deactivate</code></pre></div></article><article><h3>依赖恢复</h3><p>已有项目按其依赖清单安装，不提交 .venv 或 __pycache__。</p><div class="code"><button class="copy" type="button">复制</button><pre><code>python -m pip install -r requirements.txt</code></pre></div></article><article><h3>路径与依赖恢复</h3><p>WindowsApps 可能只是执行别名；使用 sys.executable 核对实际解释器。已有项目保留依赖清单，重新创建 .venv，不复制旧虚拟环境。</p></article><a class="doc" href="docs/python.md">查看 Markdown 文档 ↗</a></section><section class="chapter" id="nodejs"><div class="kicker">CHAPTER 03</div><h2>Node.js 环境</h2><p class="lead">优先 LTS，使用项目级 npm 依赖。</p><article><h3>安装</h3><p>从 https://nodejs.org/en/download/ 下载 Windows x64 LTS MSI，保留 npm 和 PATH 组件；原生编译工具按需安装。</p><div class="code"><button class="copy" type="button">复制</button><pre><code>node -v
+python -c &quot;import requests; print(requests.__version__)&quot;
+deactivate</code></pre></div>
+</article><article><h3>多版本与旧项目恢复</h3><p>先在项目根目录执行。若 py 未安装，将下方 py -3.13 换成已核实的 python 命令。项目指定其他版本时替换 3.13。旧目录存在时 venv 可能复用它。先退出虚拟环境并关闭引用它的终端，确保 old 目录是当前项目的虚拟环境。</p>
+<div class="code"><span class="lang">PowerShell</span><button class="copy" type="button">复制</button><pre><code>py -3.13 -c &quot;import sys; print(sys.executable)&quot;
+Get-Location
+Test-Path .\requirements.txt</code></pre></div>
+<p>确认环境及依赖文件正确后，在新开的项目终端运行。只适用于 requirements.txt 项目。pyproject.toml 或其他锁文件按项目指定管理器恢复。</p>
+<div class="code"><span class="lang">PowerShell</span><button class="copy" type="button">复制</button><pre><code>&amp; {
+    $ErrorActionPreference = &#39;Stop&#39;
+    if (!(Test-Path .\requirements.txt -PathType Leaf)) {throw &#39;Missing requirements.txt&#39;}
+    py -3.13 --version
+    if ($LASTEXITCODE) {throw &#39;Missing interpreter&#39;}
+    if (Test-Path .\.venv) {
+        Rename-Item -LiteralPath .\.venv -NewName (&#39;.venv.previous-&#39; + (Get-Date -Format yyyyMMdd-HHmmss))
+    }
+    py -3.13 -m venv .venv
+    if ($LASTEXITCODE) {throw &#39;venv creation failed&#39;}
+    .\.venv\Scripts\python.exe -m pip install -r requirements.txt
+    if ($LASTEXITCODE) {throw &#39;Dependency install failed&#39;}
+    .\.venv\Scripts\python.exe -m pip check
+    if ($LASTEXITCODE) {throw &#39;Dependency conflict. Review project lock and pip check output.&#39;}
+    .\.venv\Scripts\python.exe -c &quot;import sys; print(sys.executable)&quot;
+    if ($LASTEXITCODE) {throw &#39;Interpreter check failed&#39;}
+}</code></pre></div>
+<p>旧目录留作核对，不提交到仓库。安装失败保留原件，修正依赖后重建。VS Code 安装后在 Python: Select Interpreter 选项目解释器。PowerShell 可用 ..venv\Scripts\Activate.ps1，受限时直接调用虚拟环境内的 python.exe。</p>
+</article><article><h3>安装与路径判断补充</h3><p>选择项目支持的 Python 版本；本次使用 3.13.17。传统安装器保留 pip、venv 和 PATH 选项；如果使用新版安装管理器，按官方界面完成安装。安装后新开终端。<code>py</code> 启动器是否存在取决于安装方式，并非 Python 必须组件。</p>
+<div class="code"><span class="lang">PowerShell</span><button class="copy" type="button">复制</button><pre><code>where.exe python
+Get-Command python -All
+python -c &quot;import sys; print(sys.executable)&quot;</code></pre></div>
+<p>若出现 WindowsApps 路径，可能是 Windows 应用执行别名，不一定是第二套 Python。以 sys.executable 为准；若命令跳转商店，再检查应用执行别名及 PATH 顺序。</p>
+<p>对于没有依赖清单的旧项目，可在确认激活正确环境后执行 <code>python -m pip freeze &gt; requirements.txt</code>（CMD；PowerShell 5.1 建议用 <code>python -m pip freeze | Set-Content -Encoding UTF8 requirements.txt</code>）。已有依赖文件时不要盲目覆盖。freeze 是环境快照，不等于精简的直接依赖声明。重装后重新创建虚拟环境并安装项目依赖，不复制旧 .venv。</p>
+</article><div class="end"><strong>完成标准　</strong>解释器路径位于新目录，pip check 无冲突，项目入口或测试可运行。</div><div class="steps"><a href="#powershell">上一章 · Windows 基础、PowerShell 与 PATH</a><a href="#quick-start">选择路线</a><a href="#nodejs">下一章 · Node.js 与 npm</a>
+</div><a class="doc" href="docs/python.md">查看 Markdown 原文 ↗</a>　<a class="doc" href="#top">返回顶部 ↑</a></section><section class="chapter" id="nodejs"><div class="kicker">CHAPTER 06</div><h2>Node.js 与 npm</h2><p><strong>开始前</strong>　核对项目 engines、packageManager、锁文件和原机运行版本。</p>
+<p>优先 LTS，使用项目级 npm 依赖。</p>
+<article><h3>安装</h3><p>从 <a href="https://nodejs.org/en/download/">https://nodejs.org/en/download/</a> 下载 Windows x64 LTS MSI，保留 npm 和 PATH 组件；原生编译工具按需安装。</p>
+<div class="code"><span class="lang">CMD</span><button class="copy" type="button">复制</button><pre><code>node -v
 npm -v
 npx -v
-where node</code></pre></div></article><article><h3>项目测试（CMD）</h3><p>在新的空目录执行；成功输出时间并生成 package.json、package-lock.json 和 node_modules。</p><div class="code"><button class="copy" type="button">复制</button><pre><code>mkdir D:\dev-test\node-test
+where node</code></pre></div>
+</article><article><h3>项目测试（CMD）</h3><p>在新的空目录执行；成功输出时间并生成 package.json、package-lock.json 和 node_modules。</p>
+<div class="code"><span class="lang">CMD</span><button class="copy" type="button">复制</button><pre><code>mkdir D:\dev-test\node-test
 cd /d D:\dev-test\node-test
 npm init -y
 npm install dayjs
-node -e "console.log(require('dayjs')().format('YYYY-MM-DD HH:mm:ss'))"</code></pre></div></article><article><h3>恢复依赖</h3><p>已有 lockfile 的项目使用 npm ci；不要提交 node_modules。</p><div class="code"><button class="copy" type="button">复制</button><pre><code>npm ci</code></pre></div></article><article><h3>项目文件</h3><p>package.json 声明依赖，package-lock.json 锁定解析版本，node_modules 可重建。npm ci 要求锁文件一致并清理现有依赖目录。</p></article><a class="doc" href="docs/nodejs.md">查看 Markdown 文档 ↗</a></section><section class="chapter" id="git-github"><div class="kicker">CHAPTER 04</div><h2>Git 与 GitHub</h2><p class="lead">恢复身份、凭据及已有仓库，不重复初始化。</p><article><h3>安装</h3><p>https://git-scm.com/download/win 下载 x64 Setup，选择 Git from the command line and also from 3rd-party software，保留 Git Credential Manager。</p><div class="code"><button class="copy" type="button">复制</button><pre><code>git --version
-where git</code></pre></div></article><article><h3>全局配置（CMD）</h3><p>用户名和邮箱替换为自己的 GitHub 提交信息；公开仓库建议使用 GitHub noreply 邮箱。逐行执行。</p><div class="code"><button class="copy" type="button">复制</button><pre><code>git config --global user.name "YOUR_NAME"
-git config --global user.email "YOUR_VERIFIED_EMAIL"
+node -e &quot;console.log(require(&#39;dayjs&#39;)().format(&#39;YYYY-MM-DD HH:mm:ss&#39;))&quot;</code></pre></div>
+</article><article><h3>恢复依赖</h3><p>待验证 · 关闭测试目录终端，在真实项目根目录检查 README、package.json 的 engines、packageManager、scripts 和 .nvmrc。先确认代码及安装脚本可信，核对 node -v。不要提交 node_modules。</p>
+<div class="scroll"><table>
+<thead>
+<tr>
+<th>文件</th>
+<th>恢复方式</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>package-lock.json 或 npm-shrinkwrap.json</td>
+<td>与 package.json 一致且安装参数匹配时按下方命令执行</td>
+</tr>
+<tr>
+<td>pnpm-lock.yaml 或 yarn.lock</td>
+<td>使用仓库指定的工具及版本，不混用 npm</td>
+</tr>
+<tr>
+<td>没有锁文件或同时有多个</td>
+<td>先查项目文档和 Git 历史，确认是 npm 项目后才考虑 npm install</td>
+</tr>
+</tbody></table></div>
+<p>以下仅适用 npm 锁文件项目，会清理已有 node_modules。</p>
+<div class="code"><span class="lang">CMD</span><button class="copy" type="button">复制</button><pre><code>npm ci &amp;&amp; npm run</code></pre></div>
+<p>确认 scripts 中存在对应项后，按需运行 <code>npm run dev</code>，浏览器打开终端给出的地址，Ctrl+C 停止。需要构建时执行 <code>npm run build</code> 并核对项目约定的输出目录。PowerShell 策略受限可换用 npm.cmd。</p>
+</article><article><h3>安装选项与项目文件</h3><p>MSI 安装时保留 Node.js runtime、npm package manager 和 Add to PATH；原生编译工具按项目需要安装。本次使用 Node.js 24.22.3 LTS。新开终端后检查 <code>where.exe node</code>、<code>where.exe npm</code>，确认路径来自预期安装位置。</p>
+<div class="scroll"><table>
+<thead>
+<tr>
+<th>文件</th>
+<th>用途</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>package.json</td>
+<td>项目元数据、依赖范围、scripts</td>
+</tr>
+<tr>
+<td>package-lock.json</td>
+<td>记录解析后的依赖版本，通常随项目提交</td>
+</tr>
+<tr>
+<td>node_modules</td>
+<td>实际安装依赖，不提交，重装后重建</td>
+</tr>
+</tbody></table></div>
+<p><code>npm install</code> 用于添加依赖或按需安装，可能更新锁文件；<code>npm ci</code> 要求存在与 package.json 一致的锁文件，会清理现有 node_modules 后按锁文件安装。仅在确认项目需要时执行。无锁文件时按照项目说明安装。</p>
+<p>PowerShell 若报 npm.ps1 执行限制，请参阅 <a href="#powershell">PowerShell</a>，不必重装 Node.js。</p>
+</article><article><h3>安装或启动失败时</h3><div class="code"><span class="lang">PowerShell</span><button class="copy" type="button">复制</button><pre><code>where.exe node
+npm.cmd config get registry
+npm.cmd ping
+npm.cmd run</code></pre></div>
+<ul>
+<li>超时先确认代理、registry、证书和网络。不要关闭证书检查，不把含凭据的代理地址发到群里。</li>
+<li>版本不符时用项目约定的版本切换工具，重开终端再查 node -v。锁文件不同步先恢复同一提交的 package.json 与锁文件，不直接删除锁文件。</li>
+<li>从私人备份恢复 .env。只有 .env.example 时先复制为新文件，填本地地址，不覆盖已有文件。开发端口冲突见第 16 章。</li>
+</ul>
+</article><article><h3>真实项目复测</h3><p>CMD 中 &amp;&amp; 保证前一条成功才列出脚本。若安装中断，先看首个错误、Node 版本、同仓库 .npmrc 和锁文件来源。不要直接删除锁文件。以含 build 与 preview 的项目为例，在项目根目录执行下方命令，构建失败不会启动预览。确认输出目录、浏览器资源和控制台后 Ctrl+C 停止。没有这些入口时使用项目 README 指定命令。</p>
+<div class="code"><span class="lang">CMD</span><button class="copy" type="button">复制</button><pre><code>npm run build &amp;&amp; npm run preview</code></pre></div>
+</article><div class="end"><strong>完成标准　</strong>dayjs 输出时间。真实项目可按锁文件安装并完成一次启动或构建。</div><div class="steps"><a href="#python">上一章 · Python 与虚拟环境</a><a href="#quick-start">选择路线</a><a href="#git-github">下一章 · Git 与 GitHub</a>
+</div><a class="doc" href="docs/nodejs.md">查看 Markdown 原文 ↗</a>　<a class="doc" href="#top">返回顶部 ↑</a></section><section class="chapter" id="git-github"><div class="kicker">CHAPTER 07</div><h2>Git 与 GitHub</h2><p><strong>开始前</strong>　先确定 GitHub 账号和仓库访问权限。保留本地未推送的分支、提交和文件。</p>
+<p>恢复身份、凭据及已有仓库，不重复初始化。</p>
+<article><h3>安装</h3><p><a href="https://git-scm.com/download/win">https://git-scm.com/download/win</a> 下载 x64 Setup，选择 Git from the command line and also from 3rd-party software，保留 Git Credential Manager。</p>
+<div class="code"><span class="lang">CMD</span><button class="copy" type="button">复制</button><pre><code>git --version
+where git</code></pre></div>
+</article><article><h3>全局配置（CMD）</h3><p>用户名和邮箱替换为自己的 GitHub 提交信息；公开仓库建议使用 GitHub noreply 邮箱。逐行执行。</p>
+<div class="code"><span class="lang">CMD</span><button class="copy" type="button">复制</button><pre><code>git config --global user.name &quot;YOUR_NAME&quot;
+git config --global user.email &quot;YOUR_VERIFIED_EMAIL&quot;
 git config --global init.defaultBranch main
-git config --global core.editor "code --wait"
 git config --global core.longpaths true
-git config --global --list</code></pre></div></article><article><h3>身份认证</h3><p>使用浏览器授权，不需要把 Token 写入配置。</p><div class="code"><button class="copy" type="button">复制</button><pre><code>git config --get credential.helper
+git config --global --name-only --list</code></pre></div>
+</article><article><h3>身份认证</h3><p>使用浏览器授权，不需要把 Token 写入配置。</p>
+<div class="code"><span class="lang">CMD</span><button class="copy" type="button">复制</button><pre><code>git config --get credential.helper
 git credential-manager --version
 git credential-manager github login
-git credential-manager github list</code></pre></div></article><article><h3>已有仓库验收</h3><p>进入已有仓库根目录；先检查再同步。模拟推送不修改远程，不能完全证明实际写入成功。</p><div class="code"><button class="copy" type="button">复制</button><pre><code>git status
+git credential-manager github list</code></pre></div>
+</article><article><h3>已有仓库验收</h3><p>进入已有仓库根目录；先检查再同步。模拟推送不修改远程，不能完全证明实际写入成功。</p>
+<div class="code"><span class="lang">CMD</span><button class="copy" type="button">复制</button><pre><code>git status
 git remote -v
-git fetch origin
+git branch -vv</code></pre></div>
+<p>核对远程、分支与工作区后执行，main 按实际分支替换。</p>
+<div class="code"><span class="lang">CMD</span><button class="copy" type="button">复制</button><pre><code>git fetch origin
+git branch --show-current</code></pre></div>
+</article><article><h3>提交身份、认证与远程地址</h3><div class="scroll"><table>
+<thead>
+<tr>
+<th>项目</th>
+<th>含义</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>user.name / user.email</td>
+<td>提交作者信息，并非登录账号凭据</td>
+</tr>
+<tr>
+<td>init.defaultBranch</td>
+<td>新建仓库的默认分支，不修改已有分支</td>
+</tr>
+<tr>
+<td>core.editor</td>
+<td>Git 需要编辑时调用 VS Code 并等待关闭</td>
+</tr>
+<tr>
+<td>core.longpaths</td>
+<td>Git for Windows 的长路径支持选项，不改变所有应用的限制</td>
+</tr>
+<tr>
+<td>Credential Manager</td>
+<td>管理 HTTPS 访问凭据</td>
+</tr>
+<tr>
+<td>remote.origin.url</td>
+<td>当前仓库连接的远程地址</td>
+</tr>
+</tbody></table></div>
+<p>GitHub 账户 Settings → Emails 可检查已验证邮箱或选择 noreply 邮箱。登录与提交邮箱不要求相同。公开分享命令输出前隐藏邮箱、用户名及 URL 中可能存在的凭据。</p>
+</article><article><h3>认证与本地仓库恢复</h3><p>安装 Git 时保留命令行 PATH、Git Credential Manager 和正常 TLS 校验；用普通用户打开终端。执行 <code>git credential-manager github login</code>，按浏览器提示选择正确账户并授权；取消时先检查 <code>git credential-manager github list</code>，再按需重试。Windows 控制面板 → 凭据管理器 → Windows 凭据可检查相关记录，不要随意删除其他应用凭据。</p>
+<p>保留原项目及隐藏的 <code>.git</code>；不要重新 git init。先确认 <code>git status</code>、<code>git remote -v</code>、<code>git branch -vv</code>，如果使用 SSH 则按项目原有方式恢复密钥和认证，不强行换为 HTTPS。确认远程与分支后再 fetch。不要盲目 pull、reset 或强制推送。实际写入需独立验证。</p>
+<p><code>.gitconfig</code> 可私人备份，恢复时检查 include 路径及 credential.helper；不要复制凭据缓存或把 Token 写进 URL。</p>
+</article><article><h3>私有仓库的三种恢复方式 · 待验证</h3><ul>
+<li>已保留 .git 的项目先确认 remote、当前分支与未提交内容，按上方步骤检查，不重新初始化。</li>
+<li>空电脑在 GitHub 私有仓库的 Code 菜单复制 HTTPS 地址，用已授权账号克隆到不存在的新目录。下方 OWNER、REPO 需要替换。</li>
+<li>Download ZIP 不含 .git。保留 ZIP 解压副本，另行 clone 到新目录，用 VS Code 比较并逐个合并实际修改，不覆盖新目录的 .git、密钥或本地配置。</li>
+</ul>
+<div class="code"><span class="lang">PowerShell</span><button class="copy" type="button">复制</button><pre><code>$parent=&#39;E:\projects&#39;
+if (!(Test-Path -LiteralPath $parent)) {New-Item -ItemType Directory -Path $parent -ErrorAction Stop}
+Set-Location -LiteralPath $parent -ErrorAction Stop
+&amp; {
+    git clone https://github.com/OWNER/REPO.git
+    if ($LASTEXITCODE) {throw &#39;Clone failed&#39;}
+    Set-Location -LiteralPath &#39;.\REPO&#39; -ErrorAction Stop
+    git rev-parse --show-toplevel
+    if ($LASTEXITCODE) {throw &#39;Wrong repository&#39;}
+    git status -sb
+}</code></pre></div>
+</article><article><h3>在实际分支模拟推送</h3><p>确认当前仓库使用 origin，远程与目标分支同名才运行下方示例。遇到 dubious ownership 先核对 Windows 所有者和来源。只对自己已确认可信的单个项目按 Git 提示设置 safe.directory，禁止全局通配。缺少上游、分叉、私有子模块或 LFS 时先核实访问权限和实际分支，保留本地提交。</p>
+<div class="code"><span class="lang">PowerShell</span><button class="copy" type="button">复制</button><pre><code>&amp; {
+    $branch = git branch --show-current
+    if ($LASTEXITCODE -or !$branch) {throw &#39;Check branch or detached HEAD&#39;}
+    git remote get-url origin
+    if ($LASTEXITCODE) {throw &#39;Review remote&#39;}
+    git push --dry-run origin &quot;HEAD:refs/heads/$branch&quot;
+}</code></pre></div>
+</article><article><h3>完成第 08 章后返回 · 可选真实写入</h3><p>先安装并确认 VS Code 可用，再配置 Git 编辑器。在项目根目录检查以下输出。</p>
+<div class="code"><span class="lang">PowerShell</span><button class="copy" type="button">复制</button><pre><code>code --version
+git config --global core.editor &quot;code --wait&quot;
+git status -sb
+git remote -v
 git branch -vv
-git push --dry-run origin main</code></pre></div></article><article><h3>身份、认证和远程是三件事</h3><p>user.name / user.email 是提交身份；Credential Manager 是 HTTPS 访问认证；remote 指向远程仓库。已有 .git 不重复初始化，main 按实际分支调整。</p></article><a class="doc" href="docs/git-github.md">查看 Markdown 文档 ↗</a></section><section class="chapter" id="vscode"><div class="kicker">CHAPTER 05</div><h2>VS Code 配置</h2><p class="lead">统一编辑器，精简扩展，保护历史代码。</p><article><h3>安装</h3><p>https://code.visualstudio.com/download 下载 Windows x64 Stable，勾选 Add to PATH 和文件夹右键菜单。普通用户运行。</p><div class="code"><button class="copy" type="button">复制</button><pre><code>code --version
+git diff
+git log --oneline -5</code></pre></div>
+<p>仅在自己有写权限、已有首个提交的独立测试仓库进行下面的操作。确认工作区干净、远程正确且没有同名分支，逐条执行，遇错停止。创建分支后手动修改 README.md 中一行并保存。</p>
+<div class="code"><span class="lang">PowerShell</span><button class="copy" type="button">复制</button><pre><code>git switch -c verify-recovery</code></pre></div>
+<div class="code"><span class="lang">PowerShell</span><button class="copy" type="button">复制</button><pre><code>git diff -- README.md
+git add -- README.md
+git diff --cached</code></pre></div>
+<p>确认暂存区只有预期内容。以下命令创建提交并写入远程。随后在 GitHub 对照分支及提交号。</p>
+<div class="code"><span class="lang">PowerShell</span><button class="copy" type="button">复制</button><pre><code>git commit -m &quot;Verify workstation recovery&quot;
+git push -u origin verify-recovery
+git rev-parse HEAD
+git ls-remote origin refs/heads/verify-recovery</code></pre></div>
+<p>另一份干净克隆可 fetch 后切换到该跟踪分支。已有跟踪分支且工作区干净时用 <code>git pull --ff-only</code>，分叉或被拒绝时先检查权限、分支保护与远程提交，不强推。</p>
+</article><div class="end"><strong>完成标准　</strong>仓库与远程匹配。模拟推送不写入远程，真实推送仅用于获授权的单独测试库。</div><div class="steps"><a href="#nodejs">上一章 · Node.js 与 npm</a><a href="#quick-start">选择路线</a><a href="#vscode">下一章 · VS Code 安装、配置与扩展</a>
+</div><a class="doc" href="docs/git-github.md">查看 Markdown 原文 ↗</a>　<a class="doc" href="#top">返回顶部 ↑</a></section><section class="chapter" id="vscode"><div class="kicker">CHAPTER 08</div><h2>VS Code 安装、配置与扩展</h2><p><strong>开始前</strong>　使用普通用户安装。所有扩展按项目需要选择，历史清单只用于复原参考。</p>
+<article><h3>安装</h3><p><a href="https://code.visualstudio.com/download">https://code.visualstudio.com/download</a> 下载 Windows x64 Stable，勾选 Add to PATH 和文件夹右键菜单。普通用户运行。</p>
+<div class="code"><span class="lang">CMD</span><button class="copy" type="button">复制</button><pre><code>code --version
 where code
-code --list-extensions</code></pre></div></article><article><h3>扩展管理</h3><p>使用 configs/vscode/extensions.txt 的 13 项清单。Ctrl+Shift+X 搜索 ID 安装；网络不稳定时逐个安装。设置同步可能恢复旧扩展，清理前暂停同步。</p><div class="code"><button class="copy" type="button">复制</button><pre><code>code --install-extension ms-ceintl.vscode-language-pack-zh-hans
-code --list-extensions</code></pre></div></article><article><h3>配置替换</h3><p>关闭 VS Code，备份 %APPDATA%\Code\User\settings.json，再复制模板到该目录。模板 PHP 路径按机器修改。保留手动格式化与工作区信任；项目级配置优先。</p></article><article><h3>备份扩展（CMD）</h3><p>将清单保存至当前目录。</p><div class="code"><button class="copy" type="button">复制</button><pre><code>code --list-extensions &gt; vscode-extensions.txt</code></pre></div></article><article><h3>中文化与配置入口</h3><p>Ctrl+Shift+X 安装中文语言包；Ctrl+Shift+P 搜索 Configure Display Language 选择简体中文并重启。通过 Open User Settings (JSON) 打开用户配置。本次同步恢复历史扩展后由 26 项精简至 13 项，按需安装，不强制所有机器一致。</p><p>文件 → 打开文件夹；终端 → 新建终端。PHP 使用 XAMPP，不使用 Live Server 解析。</p></article><a class="doc" href="docs/vscode.md">查看 Markdown 文档 ↗</a></section><section class="chapter" id="powershell"><div class="kicker">CHAPTER 06</div><h2>PowerShell 集成</h2><p class="lead">处理 npm.ps1 与虚拟环境脚本限制。</p><article><h3>执行策略</h3><p>如果 npm 在 CMD 正常、PowerShell 报 PSSecurityException，先检查策略。个人开发机可选择 CurrentUser RemoteSigned；组织策略不可绕过。不想改变策略时使用 npm.cmd。</p><div class="code"><button class="copy" type="button">复制</button><pre><code>Get-ExecutionPolicy -List
-Set-ExecutionPolicy -Scope CurrentUser -ExecutionPolicy RemoteSigned
-npm --version
-npx --version</code></pre></div></article><article><h3>集成终端</h3><p>在 VS Code 终端执行。</p><div class="code"><button class="copy" type="button">复制</button><pre><code>python -c "print('Python environment OK')"
-node -e "console.log('Node.js environment OK')"
-git --version</code></pre></div></article><article><h3>虚拟环境（PowerShell）</h3><p>进入已有测试目录，若已删除则重新建立空目录。</p><div class="code"><button class="copy" type="button">复制</button><pre><code>python -m venv .venv
-.\.venv\Scripts\Activate.ps1
-python -c "import sys; print(sys.executable)"
-deactivate</code></pre></div></article><article><h3>区分终端</h3><p>CMD：where python、cd /d E:\projects；PowerShell：where.exe python、cd E:\projects。修改 PATH 后关闭并重开终端与 VS Code。下载脚本只在确认来源可信后解除单文件锁定。</p></article><a class="doc" href="docs/powershell.md">查看 Markdown 文档 ↗</a></section><section class="chapter" id="xampp-php"><div class="kicker">CHAPTER 07</div><h2>XAMPP / PHP / MariaDB</h2><p class="lead">从服务到 CLI，再到实际项目。</p><article><h3>迁移与服务</h3><p>本次从其他电脑复制 E:\xampp，先备份 htdocs 和数据库（优先逻辑导出，物理复制须停库且版本兼容）。启动 Apache、MySQL；访问 http://localhost/dashboard/ 和 http://localhost/phpmyadmin/。路径不同才考虑备份后运行 setup_xampp.bat。</p><div class="code"><button class="copy" type="button">复制</button><pre><code>&amp; "E:\xampp\apache\bin\httpd.exe" -t
-&amp; "E:\xampp\php\php.exe" -v
-&amp; "E:\xampp\php\php.exe" --ini
-&amp; "E:\xampp\php\php.exe" -m</code></pre></div></article><article><h3>PATH 配置</h3><p>Win+R 输入 sysdm.cpl → 高级 → 环境变量 → 用户 Path，新增 E:\xampp\php 和 E:\xampp\mysql\bin。重启终端与 VS Code。</p><div class="code"><button class="copy" type="button">复制</button><pre><code>php -v
+code --list-extensions</code></pre></div>
+</article><article><h3>中文化与设置同步</h3><ol>
+<li>普通用户安装 VS Code，保留 Add to PATH 和右键打开文件夹选项。</li>
+<li>Ctrl+Shift+X 打开扩展，搜索 <code>@id:ms-ceintl.vscode-language-pack-zh-hans</code>，安装中文语言包。</li>
+<li>Ctrl+Shift+P 搜索 <code>Configure Display Language</code>，选择简体中文并按提示重启。</li>
+<li>如果开启设置同步，检查是否恢复旧扩展、主题及配置。清理前可暂停同步，不清除云端数据；验收后再决定是否启用。</li>
+</ol>
+<p>本次同步恢复了历史扩展，经过人工评审，将 26 项精简为 13 项。不是所有用户都需要卸载同样的扩展。</p>
+</article><article><h3>核对扩展，按需安装</h3><div class="scroll"><table>
+<thead>
+<tr>
+<th>名称</th>
+<th>扩展 ID（前缀为发布者 ID）</th>
+<th>用途</th>
+<th>状态</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>Intelephense</td>
+<td>bmewburn.vscode-intelephense-client</td>
+<td>PHP 补全</td>
+<td>原机记录</td>
+</tr>
+<tr>
+<td>Prettier</td>
+<td>esbenp.prettier-vscode</td>
+<td>手动格式化</td>
+<td>原机记录</td>
+</tr>
+<tr>
+<td>简体中文</td>
+<td>ms-ceintl.vscode-language-pack-zh-hans</td>
+<td>界面</td>
+<td>原机记录</td>
+</tr>
+<tr>
+<td>Python Debugger</td>
+<td>ms-python.debugpy</td>
+<td>断点</td>
+<td>原机记录</td>
+</tr>
+<tr>
+<td>Python</td>
+<td>ms-python.python</td>
+<td>解释器</td>
+<td>原机记录</td>
+</tr>
+<tr>
+<td>Pylance</td>
+<td>ms-python.vscode-pylance</td>
+<td>类型</td>
+<td>原机记录</td>
+</tr>
+<tr>
+<td>Python Environments</td>
+<td>ms-python.vscode-python-envs</td>
+<td>环境选择</td>
+<td>原机记录</td>
+</tr>
+<tr>
+<td>PowerShell</td>
+<td>ms-vscode.powershell</td>
+<td>脚本</td>
+<td>原机记录</td>
+</tr>
+<tr>
+<td>Postman</td>
+<td>postman.postman-for-vscode</td>
+<td>接口调试</td>
+<td>原机记录</td>
+</tr>
+<tr>
+<td>Live Server</td>
+<td>ritwickdey.liveserver</td>
+<td>静态网页</td>
+<td>原机记录</td>
+</tr>
+<tr>
+<td>Markdown Preview Enhanced</td>
+<td>shd101wyy.markdown-preview-enhanced</td>
+<td>增强预览</td>
+<td>原机记录</td>
+</tr>
+<tr>
+<td>PHP Debug</td>
+<td>xdebug.php-debug</td>
+<td>Xdebug 监听</td>
+<td>原机记录</td>
+</tr>
+<tr>
+<td>Markdown All in One</td>
+<td>yzhang.markdown-all-in-one</td>
+<td>编辑</td>
+<td>原机记录</td>
+</tr>
+<tr>
+<td>EditorConfig</td>
+<td>EditorConfig.EditorConfig</td>
+<td>缩进</td>
+<td>原机已安装</td>
+</tr>
+<tr>
+<td>ESLint</td>
+<td>dbaeumer.vscode-eslint</td>
+<td>JS 规则</td>
+<td>原机已安装</td>
+</tr>
+<tr>
+<td>Ruff</td>
+<td>charliermarsh.ruff</td>
+<td>Python 规则</td>
+<td>原机已安装</td>
+</tr>
+</tbody></table></div>
+<p>用扩展面板搜索 @id: 加完整 ID。脚本默认只列出现有与缺少的扩展。从指南根目录执行。</p>
+<div class="code"><span class="lang">PowerShell</span><button class="copy" type="button">复制</button><pre><code>.\scripts\install-extensions.ps1
+code --list-extensions --show-versions</code></pre></div>
+<p>仅在准备安装全部参考扩展时加 -Install。脚本跳过已有 ID，安装后复查并汇总缺失项。安装成功后还需按项目确认启用与信任状态。</p>
+<div class="code"><span class="lang">PowerShell</span><button class="copy" type="button">复制</button><pre><code>.\scripts\install-extensions.ps1 -Install</code></pre></div>
+</article><article><h3>从个人清单恢复</h3><p>第 03 章保存的每行应为 publisher.extension@版本。先预览差异。去掉 -Pin 可兼容只含 ID 的清单，保留已安装版本。指定版本可能改变当前版本，先核对，缺失版本不要自动降级。若历史版本下架，记录例外，在副本验证可用版本后再调整私人清单。</p>
+<div class="code"><span class="lang">PowerShell</span><button class="copy" type="button">复制</button><pre><code>$list=&#39;F:\private-backup\settings\extensions-versioned.txt&#39;
+.\scripts\install-extensions.ps1 -ListPath $list -Pin</code></pre></div>
+<p>需要按清单恢复时，在已审阅的命令末尾加 -Install。安装后重开 VS Code，再用上述预览核对；失败检查 CLI、网络和指定版本可用性。个人清单与第 15 章默认的 16 项参考扩展分别记录。</p>
+</article><article><h3>第一阶段 · 通用配置</h3><p>关闭编辑器，备份 %APPDATA%\Code\User 中原有的 settings.json、keybindings.json 和 snippets。打开命令面板，选择 Preferences: Open User Settings (JSON)，按需合并 <a href="configs/vscode/settings-base.json">基础设置</a>。默认手动格式化。核对项目 .vscode/settings.json 和工作区设置是否覆盖用户设置。终端中检查 $PSVersionTable，默认配置文件不可用时用“终端 → 选择默认配置文件”选择已安装的版本。</p>
+<p>在新建 HTML 测试文件中输入一段未排版的标记，手动格式化并检查差异。按第 05 章选择 Python 解释器。VS Code 可用后再设置 Git 编辑器，返回第 07 章进行可选的真实推送测试。PHP 路径留到第 10 章。</p>
+</article><article><h3>三个新增扩展 · 安装已验证</h3><p>原机已安装 EditorConfig 0.18.2、ESLint 3.0.34 和 Ruff 2026.102.0。编辑器中的规则效果另验。先核对设置同步结果，按需逐行安装。保持手动格式化，旧项目先看 Git 差异。</p>
+<div class="code"><span class="lang">PowerShell</span><button class="copy" type="button">复制</button><pre><code>code --install-extension EditorConfig.EditorConfig
+code --install-extension dbaeumer.vscode-eslint
+code --install-extension charliermarsh.ruff</code></pre></div>
+<div class="scroll"><table>
+<thead>
+<tr>
+<th>工具</th>
+<th>使用及验证</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>EditorConfig</td>
+<td>新项目可将 <a href="configs/editorconfig.example">模板</a> 复制为 .editorconfig。已有规则先合并。打开新建 JS 和 PHP 文件，核对状态栏缩进。</td>
+</tr>
+<tr>
+<td>ESLint</td>
+<td>在已有 ESLint 依赖和规则的可信项目中恢复依赖，核对输出面板与项目 lint 脚本。Prettier 继续负责排版。</td>
+</tr>
+<tr>
+<td>Ruff</td>
+<td>选择项目 .venv 解释器。在空测试文件写入未使用的 import os，默认规则下应提示 F401。格式化时选择一个提供程序。</td>
+</tr>
+</tbody></table></div>
+</article><article><h3>Markdown 与 HTML 预览 · 待验证</h3><p>直接用本仓库验收。VS Code 打开解压后的整个根目录，先打开 README.md。按 <strong>Ctrl+Shift+V</strong> 预览，或 <strong>Ctrl+K 再按 V</strong> 并排查看。快捷键冲突时用命令面板选择 Markdown: Open Preview to the Side。已有 Markdown Preview Enhanced 可用于高级预览，无需重复安装。</p>
+<p>打开 index.html，点击 Show Preview 或右键 Open in Integrated Browser（支持此功能的版本）。将预览标签拖到右侧。没有入口时直接用浏览器本地打开。不要把含配置快照的指南根目录作为静态站点发布。确认样式、左侧目录、复制按钮和 report.html 示例均可用。</p>
+</article><article><h3>可选扩展</h3><p><a href="configs/vscode/extensions-optional.txt">可选清单</a>仅记录原机额外三项，不计入默认 16 项。</p>
+<div class="scroll"><table>
+<thead>
+<tr>
+<th>名称</th>
+<th>实测版本</th>
+<th>用途</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>Live Preview</td>
+<td>0.4.20</td>
+<td>静态预览</td>
+</tr>
+<tr>
+<td>OpenAI Codex</td>
+<td>26.1215.61830</td>
+<td>AI 辅助开发</td>
+</tr>
+<tr>
+<td>WordPress Toolbox</td>
+<td>1.3.16</td>
+<td>WordPress 开发辅助</td>
+</tr>
+</tbody></table></div>
+</article><div class="end"><strong>完成标准　</strong>语言、扩展、用户与项目配置、解释器和预览通过。PHP 单独验收。</div><div class="steps"><a href="#git-github">上一章 · Git 与 GitHub</a><a href="#quick-start">选择路线</a><a href="#xampp-php">下一章 · XAMPP 安装与原环境迁移</a>
+</div><a class="doc" href="docs/vscode.md">查看 Markdown 原文 ↗</a>　<a class="doc" href="#top">返回顶部 ↑</a></section><section class="chapter" id="xampp-php"><div class="kicker">CHAPTER 09</div><h2>XAMPP 安装与原环境迁移</h2><p><strong>开始前</strong>　先按第 13 章隔离已保留的网站，再启动服务。先检查端口和运行库。选择一条路线，不要覆盖已有目录。</p>
+<article><h3>选择发行包之前</h3><p>需要与原机完全一致时，先找完整的停服副本及对应运行库。仅有网站源码或 SQL 时，在空目录兼容重建，保留备份并记录版本偏差。不要假定一个 XAMPP 安装程序能同时提供本机记录的 Apache、MariaDB、PHP 和 Xdebug。首次部署新项目可跳过旧数据迁移。</p>
+</article><article><h3>安装或迁移前</h3><div class="code"><span class="lang">PowerShell</span><button class="copy" type="button">复制</button><pre><code>Get-NetTCPConnection -State Listen | Where-Object LocalPort -in 80,443,3306 | Select-Object LocalAddress,LocalPort,OwningProcess
+Get-Service | Where-Object Name -Match &#39;apache|mysql|maria&#39;</code></pre></div>
+<p>确认冲突进程归属。缺少 VC 运行库时按构建架构从 <a href="https://learn.microsoft.com/en-us/cpp/windows/latest-supported-vc-redist">Microsoft 运行库说明</a> 获取。无需默认注册为服务。测试前保留未修改的旧目录副本。</p>
+</article><article><h3>A、B、C 的分界与换盘查找</h3><p>A 保留旧盘，先做第二份副本，再核对盘符与服务。B 先校验备份并还原到空目录，缺程序或 DLL 时转 C。C 用兼容发行包装到新目录，逐项移植配置。仅有源码时不能恢复文章、账号和媒体。先核对 PHP、数据库和插件兼容范围，保留版本差异清单。</p>
+<p>以下只查文件和行号。替换目标根目录和旧根目录，先检查不可读文件。禁止全目录自动替换。历史备份、数据库文件和二进制文件不参与修改。</p>
+<div class="code"><span class="lang">PowerShell</span><button class="copy" type="button">复制</button><pre><code>$root=&#39;D:\xampp&#39;
+$conf=@(&quot;$root\apache\conf&quot;,&quot;$root\mysql\bin&quot;,&quot;$root\php&quot;)
+Get-ChildItem -LiteralPath $conf -File -Recurse -Include *.conf,*.ini |
+ Select-String -SimpleMatch &#39;E:\xampp&#39;,&#39;E:/xampp&#39; |
+ Select-Object Path,LineNumber</code></pre></div>
+<div class="scroll"><table>
+<thead>
+<tr>
+<th>位置</th>
+<th>核对后再启用</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>httpd.conf、httpd-xampp.conf</td>
+<td>ServerRoot、DocumentRoot、Directory、PHPIniDir、LoadFile、LoadModule</td>
+</tr>
+<tr>
+<td>vhosts、httpd-ssl.conf</td>
+<td>站点、日志、证书和私钥文件路径</td>
+</tr>
+<tr>
+<td>my.ini</td>
+<td>basedir、datadir、tmpdir、端口、日志。核实实际加载的配置</td>
+</tr>
+<tr>
+<td>php.ini</td>
+<td>ext、Zend 扩展、CA、日志、上传、Session、include_path</td>
+</tr>
+<tr>
+<td>Windows 和编辑器</td>
+<td>服务启动路径、PATH、VS Code PHP 配置、Composer、wp.bat</td>
+</tr>
+</tbody></table></div>
+<p>修改后先用新路径运行 httpd -d 和 -f 指定根目录及配置做 -t、-S 检查。第 15 章同时传新路径给两个工具。</p>
+</article><article><h3>路线 C · 全新安装，待验证</h3><ol>
+<li>从 <a href="https://www.apachefriends.org/download.html">Apache Friends</a> 选择 Windows 安装包，先核对生产 PHP 和数据库兼容性。历史 8.5.13 是迁移快照。若所需版本不在下载页，不混换整套 DLL。遇到运行库提示按程序架构和构建要求从微软安装对应 VC++ Redistributable。</li>
+<li>先检查 80、443、3306 占用。保留旧目录、服务配置和 SQL，选择一个全新空目录（示例 <code>E:\xampp</code>）。安装 Apache、PHP、MySQL 组件（核对实际 MariaDB 版本）和 phpMyAdmin。FTP、邮件、Tomcat 及注册系统服务按需跳过。</li>
+<li>打开 xampp-control.exe，启动 Apache 和 MySQL。只允许本机访问，核对控制面板状态与日志。访问 <a href="http://localhost/dashboard/">http://localhost/dashboard/</a> 和 <a href="http://localhost/phpmyadmin/">http://localhost/phpmyadmin/</a>，登录后在 SQL 页执行下方只读查询，记录实际服务器版本。按第 13 章创建独立测试库。</li>
+</ol>
+<div class="code"><span class="lang">SQL</span><button class="copy" type="button">复制</button><pre><code>SELECT VERSION(), CURRENT_USER();</code></pre></div>
+<ol start="4">
+<li>跳过迁移段，继续下方 PATH、PHP 扩展和测试流程。若缺少 Dashboard，先确认发行包及文档根目录，用实际 PHP 测试页验收。</li>
+</ol>
+</article><article><h3>路线 A / B · 原机保留或整套迁移</h3><p>本次从其他电脑复制 E:\xampp，先备份 htdocs 和数据库（优先逻辑导出，物理复制须停库且版本兼容）。盘符不同时先调整路径并核对 setup_xampp.bat 是否适用。先完成下方语法检查，再用控制面板启动 Apache 和 MySQL。保留站点无需 Dashboard，完成隔离后再访问。</p>
+<div class="code"><span class="lang">PowerShell</span><button class="copy" type="button">复制</button><pre><code>&amp; &quot;E:\xampp\apache\bin\httpd.exe&quot; -t
+&amp; &quot;E:\xampp\php\php.exe&quot; -v
+&amp; &quot;E:\xampp\php\php.exe&quot; --ini
+&amp; &quot;E:\xampp\php\php.exe&quot; -m</code></pre></div>
+</article><article><h3>PATH 配置</h3><p>Win+R 输入 sysdm.cpl → 高级 → 环境变量 → 用户 Path，新增 E:\xampp\php 和 E:\xampp\mysql\bin。重启终端与 VS Code。</p>
+<div class="code"><span class="lang">PowerShell</span><button class="copy" type="button">复制</button><pre><code>php -v
 where.exe php
 php --ini
 mysql --version
-mysqldump --version</code></pre></div></article><article><h3>扩展及参数</h3><p>备份 php.ini 后按 configs/php/development.ini.example 修改已有项，不覆盖整个文件。启用 gd、intl、sqlite3、zip；重启 Apache。CLI 的执行时间可能与 Web 不同，使用本地 PHPInfo 核对 Web 值。</p><div class="code"><button class="copy" type="button">复制</button><pre><code>php -m
-php -i | Select-String '^(memory_limit|upload_max_filesize|post_max_size|max_execution_time|max_input_time|max_input_vars|date.timezone|display_errors|log_errors|error_reporting|extension_dir) =&gt;'</code></pre></div></article><article><h3>PHP 实测</h3><p>在 E:\xampp\htdocs\php-test 创建 test.php，写入以下代码并保存。</p><div class="code"><button class="copy" type="button">复制</button><pre><code>&lt;?php
-echo "PHP environment OK";</code></pre></div></article><article><h3>终端与浏览器</h3><p>用 VS Code 打开 php-test 文件夹，新建终端执行；浏览器访问 http://localhost/php-test/test.php，应显示 PHP environment OK。故意删除分号并保存，检查问题面板，再恢复。测试完删除临时目录。</p><div class="code"><button class="copy" type="button">复制</button><pre><code>php -l test.php
-php test.php</code></pre></div></article><article><h3>兼容性与安全</h3><p>PHP 8.5 本地运行不代表旧生产版本兼容。按项目设置最低 PHP 版本，恢复 WordPress 后检查后台、图片上传、插件和数据库。XAMPP 仅供本地开发，不对公网开放；PHPInfo 不公开。</p></article><article><h3>本地配置目标及数据恢复</h3><p>memory_limit 512M、upload_max_filesize 256M、post_max_size 300M、max_input_vars 5000、时区 Asia/Shanghai；Web 执行时间按需设置 300。四个新增扩展 CLI 已验证；Web 参数逐项核验仍待确认。</p><p>数据库优先 SQL 逻辑备份与独立测试库导入，不能盲目覆盖 mysql/data。WordPress 文件和数据库成套恢复，检查生产 PHP 兼容性。</p></article><a class="doc" href="docs/xampp-php.md">查看 Markdown 文档 ↗</a></section><section class="chapter" id="quick-start"><div class="kicker">CHAPTER 08</div><h2>快速恢复指南</h2><p class="lead">重装后按照顺序恢复，不必重复研究。</p><article><h3>恢复顺序</h3><p>检查数据盘及备份 → Python、Node.js → Git / GitHub → VS Code → PowerShell → XAMPP → 恢复项目 → 自动检测及人工验收。</p><p>确认 PHP CLI、浏览器、数据库和实际 WordPress 项目，检查 WARN 与 SKIP。Codex 暂缓，不影响基础环境。</p></article><a class="doc" href="docs/quick-start.md">打开快速恢复指南 ↗</a></section><section class="chapter" id="troubleshooting"><div class="kicker">CHAPTER 09</div><h2>故障排查</h2><p class="lead">记录真实问题，优先最小改动。</p><article><h3>命令无法识别</h3><p>检查 PATH 和实际安装位置，重新启动终端。两条 Git 命令粘贴成一行会报 no action specified，逐条执行。</p><div class="code"><button class="copy" type="button">复制</button><pre><code>where.exe git
-where.exe code</code></pre></div></article><article><h3>VS Code 权限冲突</h3><p>Another instance of Code is already running as administrator：保存文件，关闭所有 VS Code 窗口，必要时结束残留进程，以普通用户重新打开。</p></article><article><h3>扩展下载失败</h3><p>socket hang up / ECONNRESET：取消批量任务，检查网络与代理，通过图形界面逐个安装；不要关闭 TLS 校验。</p><div class="code"><button class="copy" type="button">复制</button><pre><code>code --list-extensions</code></pre></div></article><article><h3>认证取消</h3><p>User canceled device code authentication：先检查账号列表，再按需重新登录。</p><div class="code"><button class="copy" type="button">复制</button><pre><code>git credential-manager github list</code></pre></div></article><article><h3>临时配置反复出现</h3><p>设置同步或 Postman 可能重新写入旧配置和临时指令路径。备份后清理，不删除云端数据；检查扩展是否重新生成。</p></article><article><h3>路径不存在</h3><p>测试目录已删除不代表运行环境故障。重新创建空测试目录即可。</p></article><article><h3>Codex 暂缓</h3><p>本次安装未成功，未纳入基础验收；不影响其他工具，后续单独研究。</p></article><a class="doc" href="docs/troubleshooting.md">查看 Markdown 文档 ↗</a></section><section class="chapter" id="acceptance"><div class="kicker">CHAPTER 10</div><h2>环境验收清单</h2><p>本清单默认未勾选，按当前机器实际结果验收。进度仅保存在当前浏览器（如支持）。</p><div class="progress"><div id="bar"></div></div><p aria-live="polite" id="count"></p><div class="checks"><label><input data-check="0" type="checkbox"/>Python 虚拟环境与依赖</label><label><input data-check="1" type="checkbox"/>Node.js 项目与依赖</label><label><input data-check="2" type="checkbox"/>GitHub 认证与模拟推送</label><label><input data-check="3" type="checkbox"/>VS Code 扩展与终端</label><label><input data-check="4" type="checkbox"/>Apache 和 MariaDB 服务</label><label><input data-check="5" type="checkbox"/>PHP CLI 与扩展</label><label><input data-check="6" type="checkbox"/>PHP 浏览器运行</label><label><input data-check="7" type="checkbox"/>Web PHP 参数逐项验证</label><label><input data-check="8" type="checkbox"/>VS Code 自动语法检查</label><label><input data-check="9" type="checkbox"/>WordPress 项目兼容性</label></div><button id="reset" type="button">重置清单</button></section><section class="chapter" id="diagnostics"><div class="kicker">CHAPTER 11</div><h2>环境自动检测</h2><p class="lead">只读探测，生成 JSON / Markdown 报告。</p><article><h3>快速开始（PowerShell）</h3><p>在仓库根目录执行。XAMPP 路径按实际调整；默认不检查本地服务端口。</p><div class="code"><button class="copy" type="button">复制</button><pre><code>.\scripts\check-environment.ps1 -XamppRoot "E:\xampp" -CheckLocalServices -ReportDirectory "$env:TEMP\dev-environment-reports"</code></pre></div><p>如果下载的脚本被 RemoteSigned 阻止，先审阅源码，确认可信后仅对该脚本解除锁定；不要绕过组织策略。</p><div class="code"><button class="copy" type="button">复制</button><pre><code>Unblock-File -LiteralPath ".\scripts\check-environment.ps1"</code></pre></div></article><article><h3>查看报告</h3><p>实机记录：50 PASS、0 WARN、0 FAIL、3 SKIP。此结果不是所有机器的保证；端口检测仅代表 TCP 连接成功。</p><div class="resources"><a href="report.html">打开可视化检测报告 ↗</a><a download="" href="examples/environment-report.json">脱敏示例 JSON ↗</a><a href="docs/environment-check.md">检测工具说明 ↗</a><a download="" href="scripts/check-environment.ps1">下载检测脚本 ↗</a></div></article><article><h3>检测边界</h3><p>下载完整仓库；扩展检测依赖配置清单。npm.cmd 通过不等于 npm.ps1 可执行；PATH 中 PHP 不一定来自指定 XAMPP。WARN 即使退出码为 0 也需复核；SKIP 不是通过。</p></article></section><section class="chapter" id="resources"><div class="kicker">CHAPTER 12</div><h2>标准配置与维护说明</h2><div class="resources"><a href="configs/vscode/settings.json">VS Code settings.json ↗</a><a href="configs/vscode/extensions.txt">扩展清单 ↗</a><a href="configs/git/gitconfig.example">Git 模板 ↗</a><a href="configs/php/development.ini.example">PHP 配置片段 ↗</a></div><p>v1.0.0 基础指南；v1.1.0 自动检测；v1.2.0 实践指南精修。后续按实际需求维护，不新增自动恢复或安装工具。</p></section><footer>Windows Development Environment Guide · v1.2.0 · 2026-11-24</footer></main></div></body></html>
+mysqldump --version</code></pre></div>
+</article><article><h3>浏览器与服务核验</h3><p>干净安装用 <a href="http://localhost/dashboard/">Dashboard</a> 和 <a href="http://localhost/phpmyadmin/">phpMyAdmin</a>。若根目录已是 WordPress，检查站点映射并按第 10 章使用独立测试页。多站点按第 14 章逐个验证。旧盘上的程序存在不等于服务已注册。服务启动后再核对 PID 和实际端口。</p>
+<div class="code"><span class="lang">PowerShell</span><button class="copy" type="button">复制</button><pre><code>&amp; &#39;E:\xampp\apache\bin\httpd.exe&#39; -d &#39;E:\xampp\apache&#39; -f &#39;conf/httpd.conf&#39; -S
+&amp; &#39;E:\xampp\php\php.exe&#39; -i | Select-String &#39;^(Architecture|Thread Safety|Compiler|PHP Extension Build|Loaded Configuration File)&#39;</code></pre></div>
+<p>迁移启动失败时查看 apache\logs\error.log、MariaDB 错误日志和 my.ini 路径。如原数据库版本不明，保留完整原件，使用兼容环境导出 SQL 后在新空库恢复，禁止直接覆盖 data。</p>
+</article><div class="end"><strong>完成标准　</strong>Apache 与数据库服务稳定，CLI 路径指向目标目录，实际数据库版本与授权账号可核对。</div><div class="steps"><a href="#vscode">上一章 · VS Code 安装、配置与扩展</a><a href="#quick-start">选择路线</a><a href="#php-config">下一章 · PHP 配置、扩展与性能优化</a>
+</div><a class="doc" href="docs/xampp-php.md">查看 Markdown 原文 ↗</a>　<a class="doc" href="#top">返回顶部 ↑</a></section><section class="chapter" id="php-config"><div class="kicker">CHAPTER 10</div><h2>PHP 配置、扩展与性能优化</h2><p><strong>开始前</strong>　已启动选定的 XAMPP，确认 PHP 版本和配置路径。只有相同构建且依赖齐全时才考虑使用完整快照。</p>
+<article><h3>选择一条路径</h3><div class="scroll"><table>
+<thead>
+<tr>
+<th>当前状态</th>
+<th>本次动作</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>原机配置哈希相同且已运行</td>
+<td>跳过编辑和替换，检查日志目录并验收</td>
+</tr>
+<tr>
+<td>同路径、同构建且 DLL 和证书齐全</td>
+<td>仅做完整快照预演，确认后再替换</td>
+</tr>
+<tr>
+<td>新版或不同路径</td>
+<td>从目标自带配置合并开发片段，核对路径</td>
+</tr>
+<tr>
+<td>少量参数变化</td>
+<td>先备份，仅编辑对应键</td>
+</tr>
+<tr>
+<td>PHP 已无法启动</td>
+<td>先按本章末尾用已核验备份恢复</td>
+</tr>
+</tbody></table></div>
+<p>以下 13 项清理过程为旧机记录。正式快照已经处理，不重复执行。</p>
+</article><article><h3>PHP 8.5 本机复原 · 2026-12-22</h3><p>使用 E:\xampp 的本地开发机。先执行下列命令核对路径。原机 WordPress 已占用 htdocs，使用下方独立测试页，无需重建 Dashboard。</p>
+<div class="code"><span class="lang">PowerShell</span><button class="copy" type="button">复制</button><pre><code>where.exe php
+php -v
+php --ini
+$ini = &#39;E:\xampp\php\php.ini&#39;
+Select-String -LiteralPath $ini -Pattern &#39;^\s*(date\.timezone|display_startup_errors|pdo_mysql\.default_socket|define_syslog_variables|zend_extension|error_log)\s*=&#39;</code></pre></div>
+<p>正式配置先留副本，再编辑副本或按下面的预演流程操作。</p>
+<div class="code"><span class="lang">PowerShell</span><button class="copy" type="button">复制</button><pre><code>$ini = &#39;E:\xampp\php\php.ini&#39;
+$bak = $ini + &#39;.before-&#39; + (Get-Date -Format &#39;yyyyMMdd-HHmmss&#39;) + &#39;.bak&#39;
+[IO.File]::Copy($ini,$bak,$false)
+Get-FileHash -LiteralPath $ini,$bak</code></pre></div>
+<ol>
+<li>两项哈希一致才继续。新机器优先合并 PHP 配置片段。完整配置在 configs/php/php-final.ini，仅适用于相同路径、扩展、证书和 DLL 构建。先检查第 12 章的 Xdebug DLL，缺失时不要启用加载行。已正常运行且配置一致时跳过替换。</li>
+<li>本机曾有两处时区，文件后部的 Europe/Berlin 覆盖了 Asia/Shanghai。只保留一条上海时区。合并重复 display_startup_errors，注释旧 socket、syslog 及 mysql、sybct、mssql 项。保留 mysqli、pdo_mysql 及其扩展。</li>
+<li>旧版遗留的 asp_tags、track_errors、y2k_compliance、allow_call_time_pass_reference、4 条 safe_mode、register_globals、register_long_arrays 和 3 条 magic_quotes 共 13 项逐条注释。按名称定位，保留夹在其中的 error_log 及后续 openssl、ftp 加载行。</li>
+<li>确认 E:\xampp\tmp 存在。日志目录缺失时，CLI 能打印测试标记，但日志文件无法生成。创建目录后由 PHP 自动创建文件。</li>
+</ol>
+<div class="code"><span class="lang">PowerShell</span><button class="copy" type="button">复制</button><pre><code>$logDir = &#39;E:\xampp\php\logs&#39;
+if (-not (Test-Path -LiteralPath $logDir -PathType Container)) {
+    New-Item -ItemType Directory -Path $logDir -ErrorAction Stop
+}</code></pre></div>
+</article><article><h3>PHP 模块核对 · 原机实测</h3><p>WordPress 先核对 mysqli；其他 PHP 项目按需 pdo_mysql。检查 curl、mbstring、openssl、fileinfo、dom、SimpleXML、exif 及下方四项。pdo_sqlite、sqlite3 按项目选择。部分模块内置，无需重复加载。以下大文件和超时参数为本地参考，时区按项目调整。</p>
+</article><article><h3>PHP 扩展和参数精修</h3><p>本次 PHP CLI 中 gd、intl、sqlite3、zip 原未启用。先备份 <code>E:\xampp\php\php.ini</code>，搜索对应 <code>;extension=...</code>，去掉分号（已启用的不重复添加）。若没有配置或 DLL，先核对 PHP 发行包和扩展兼容性，不下载来源不明的 DLL。</p>
+<div class="code"><span class="lang">INI</span><button class="copy" type="button">复制</button><pre><code>extension=gd
+extension=intl
+extension=sqlite3
+extension=zip</code></pre></div>
+<p>保存后重启 Apache，CLI 检测：</p>
+<div class="code"><span class="lang">PowerShell</span><button class="copy" type="button">复制</button><pre><code>php -m | Select-String &#39;^(gd|intl|sqlite3|zip)$&#39;</code></pre></div>
+<p>四项实机加载成功：gd 用于图片处理，intl 用于国际化，sqlite3 用于原生 SQLite 接口，zip 用于压缩文件。PDO SQLite 已有。</p>
+<div class="scroll"><table>
+<thead>
+<tr>
+<th>参数</th>
+<th>修改前 CLI 实测</th>
+<th>本地开发目标</th>
+<th>作用</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>memory_limit</td>
+<td>512M</td>
+<td>512M</td>
+<td>内存限制</td>
+</tr>
+<tr>
+<td>upload_max_filesize</td>
+<td>40M</td>
+<td>256M</td>
+<td>单文件上传</td>
+</tr>
+<tr>
+<td>post_max_size</td>
+<td>40M</td>
+<td>300M</td>
+<td>请求体上限</td>
+</tr>
+<tr>
+<td>max_input_vars</td>
+<td>1000</td>
+<td>5000</td>
+<td>表单输入数量</td>
+</tr>
+<tr>
+<td>date.timezone</td>
+<td>Europe/Berlin</td>
+<td>Asia/Shanghai</td>
+<td>默认时区</td>
+</tr>
+<tr>
+<td>max_execution_time</td>
+<td>0</td>
+<td>300（Web）</td>
+<td>脚本执行时限</td>
+</tr>
+<tr>
+<td>max_input_time</td>
+<td>-1</td>
+<td>300（Web）</td>
+<td>输入解析时限</td>
+</tr>
+<tr>
+<td>error_reporting</td>
+<td>22527</td>
+<td>E_ALL</td>
+<td>错误报告</td>
+</tr>
+<tr>
+<td>log_errors</td>
+<td>On</td>
+<td>On</td>
+<td>错误日志</td>
+</tr>
+<tr>
+<td>display_errors</td>
+<td>STDOUT（CLI）</td>
+<td>On（Web）</td>
+<td>本地错误显示</td>
+</tr>
+<tr>
+<td>display_startup_errors</td>
+<td>未单独记录</td>
+<td>On（本地）</td>
+<td>启动错误显示</td>
+</tr>
+</tbody></table></div>
+<p>按 <a href="configs/php/development.ini.example">PHP 配置片段</a> 修改已有项，不能覆盖完整 php.ini。第 15 章提供 Web 与 CLI 参数对照。错误显示仅限本地开发。</p>
+</article><article><h3>选择配置来源</h3><ul>
+<li>新装或不同版本按 <a href="configs/php/development.ini.example">开发片段</a> 修改目标版本已有配置。确认 E:\xampp\tmp、php\ext、php\PEAR、php\extras\browscap.ini 以及 apache\bin\curl-ca-bundle.crt 存在。检查 curl.cainfo、openssl.cafile 两处，路径不同须一起调整。</li>
+<li>完整快照 configs/php/php-final.ini 含 Xdebug 加载行。没有匹配的 DLL 时，先按第 12 章放置 DLL 或另存候选副本注释该行。路径更改后须核对所有绝对路径，并重新记录候选文件哈希。</li>
+<li>日志路径为 php\logs\php_error_log，Session 和上传目录为 tmp。Web OPcache 开启，CLI 关闭，validate_timestamps=1，revalidate_freq=0。先用 php -v 看是否已加载，勿重复添加加载行。</li>
+</ul>
+</article><article><h3>预演、替换与回滚 · 只在需要更换配置时执行</h3><p>在指南根目录执行。脚本会使用候选配置启动 PHP，务必先检查 DLL、自动包含路径和来源。示例仅适用于匹配原机的完整快照。自制候选需换成自己核验过的路径及哈希。预演核对实际 INI、启动提示、扩展和参数变化，只输出变化的键名。</p>
+<div class="code"><span class="lang">PowerShell</span><button class="copy" type="button">复制</button><pre><code>$plan = @{
+    XamppRoot = &#39;E:\xampp&#39;
+    Candidate = &#39;.\configs\php\php-final.ini&#39;
+    ExpectedHash = &#39;D0D521C900785DF3E0E0CF2F9947E3B510D75997C188730DD2254A157FB217DD&#39;
+}
+.\scripts\php-config.ps1 @plan</code></pre></div>
+<p>出现非预期差异先停止。新增模块确属计划内时，可在预演和正式命令均加 -AllowModuleChange。只有确认候选、正式路径、权限、独立备份无误后才执行下一条。工具会再次确认，生成独立备份和回滚文件。</p>
+<div class="code"><span class="lang">PowerShell</span><button class="copy" type="button">复制</button><pre><code>.\scripts\php-config.ps1 @plan -Apply</code></pre></div>
+<p>记录终端的 Backup、Rollback 和 Original SHA256。原机 Replace 的第三参数传入空值曾失败，现使用同目录唯一回滚路径。检查替换成功后 php --ini 和 php -v，再从 XAMPP 面板 Stop、Start 重启 Apache。异常时停下并查看 error.log。</p>
+<p>若需回滚，先停止 Apache，选择刚才核验的备份作为新候选。正式配置仍可启动时，重用预演及 -Apply。若 PHP 无法启动，先将失败的 php.ini 改为唯一的 .failed 文件名，再复制已核验的备份到原路径，逐项对照哈希，检查启动信息后重启。保留原备份。</p>
+</article><article><h3>第二阶段 · VS Code 与独立页面</h3><p>原机有 Dashboard 时可以用本地 PHPInfo 辅助核对。根站已替换时，跳过此入口，使用第 15 章工具。确认路径后将<a href="configs/vscode/settings.json">完整设置</a>中的 php.validate.executablePath、php.validate.enable 和 php.validate.run 合并到用户设置。不要覆盖个人修改。使用全新的 htdocs\php-smoke 目录创建 test.php。</p>
+<div class="code"><span class="lang">PHP</span><button class="copy" type="button">复制</button><pre><code>&lt;?php
+echo &quot;PHP environment OK&quot;;</code></pre></div>
+<div class="code"><span class="lang">PowerShell</span><button class="copy" type="button">复制</button><pre><code>php -l &#39;E:\xampp\htdocs\php-smoke\test.php&#39;
+php &#39;E:\xampp\htdocs\php-smoke\test.php&#39;</code></pre></div>
+<p>访问 <a href="http://localhost/php-smoke/test.php">临时页面</a>。仅在本机临时页面中删除分号并保存，核对“查看 → 问题”，立即恢复并重新验证。最后移除自己创建的页面。执行第 15 章基础模式，开发模式留到第 12 章之后。</p>
+</article><article><h3>OPcache 加载分支</h3><p>先看 php -v、php --ri &quot;Zend OPcache&quot; 和 Web 检测。若已加载，只核对参数。未加载时检查当前 PHP 构建是否内置，若发行包提供独立 php_opcache.dll，确认对应版本、架构、TS 和编译器后，才在候选副本内、Xdebug 之前启用唯一一条 zend_extension 指向该 DLL。无匹配组件时查同版发行包，暂停 dev 验收。重启后验证 Web 缓存 A → B。不要照搬其他 PHP 版本的加载行。</p>
+</article><article><h3>独立回滚演练</h3><p>先停止 Apache，使用替换前记录的 Original SHA256 和已核实的备份路径。脚本接受 .bak，并跳过损坏的正式配置启动测试。正式 php.ini 文件必须仍存在。</p>
+<div class="code"><span class="lang">PowerShell</span><button class="copy" type="button">复制</button><pre><code>$undo=@{
+ XamppRoot=&#39;E:\xampp&#39;
+ Candidate=&#39;E:\xampp\php\php.ini.before-YOUR_ID.bak&#39;
+ ExpectedHash=&#39;YOUR_ORIGINAL_SHA256&#39;
+ Rollback=$true
+}
+.\scripts\php-config.ps1 @undo</code></pre></div>
+<p>核对启动输出和两份哈希后，确需回滚才执行下一段。它将保留当前版本的新备份。</p>
+<div class="code"><span class="lang">PowerShell</span><button class="copy" type="button">复制</button><pre><code>&amp; {
+ $ErrorActionPreference=&#39;Stop&#39;
+ .\scripts\php-config.ps1 @undo -Apply
+ $file=Join-Path $undo.XamppRoot &#39;php\php.ini&#39;
+ if((Get-FileHash -LiteralPath $file).Hash -ne $undo.ExpectedHash){throw &#39;Rollback not verified&#39;}
+}</code></pre></div>
+<p>重启 Apache，重新执行第 15 章，验证浏览器、后台和日志。若正式文件丢失，按前文手动恢复。</p>
+</article><div class="end"><strong>完成标准　</strong>命令行与 Web 都能运行，日志和 tmp 可写。重启后核对生效值，异常可回滚。</div><div class="steps"><a href="#xampp-php">上一章 · XAMPP 安装与原环境迁移</a><a href="#quick-start">选择路线</a><a href="#php-tools">下一章 · Composer 与 PHP 项目恢复</a>
+</div><a class="doc" href="docs/php-config.md">查看 Markdown 原文 ↗</a>　<a class="doc" href="#top">返回顶部 ↑</a></section><section class="chapter" id="php-tools"><div class="kicker">CHAPTER 11</div><h2>Composer 与 PHP 项目恢复</h2><p><strong>开始前</strong>　第 10 章通过。安装和下载依赖需要网络，先检查代理和证书。</p>
+<article><h3>Composer 安装与检查</h3><p>用 <a href="https://getcomposer.org/download/">Composer 官方安装器</a> 的 Composer-Setup.exe，选择 <code>E:\xampp\php\php.exe</code>。重开终端，核对输出中的 PHP 版本与路径。diagnose 会联网，代理或证书异常先检查系统时间、代理及 CA 配置，保留 TLS 校验。</p>
+<div class="code"><span class="lang">PowerShell</span><button class="copy" type="button">复制</button><pre><code>where.exe php
+where.exe composer
+composer --version
+composer diagnose</code></pre></div>
+<p>原机选仅当前用户安装，Developer mode 未勾选。若安装器检测到系统代理，确认它仍可用，不照抄旧端口。</p>
+</article><article><h3>在空目录验证依赖</h3><p>以下示例需要联网，写入当前用户的独立新目录。若目录已存在则停止，另选空目录。PHP 8.1+ 可用此例。看到 <code>Composer OK</code> 即说明自动加载成功。</p>
+<div class="code"><span class="lang">PowerShell</span><button class="copy" type="button">复制</button><pre><code>$demo = Join-Path $HOME &#39;composer-demo&#39;
+New-Item -ItemType Directory -Path $demo -ErrorAction Stop
+Set-Location -LiteralPath $demo -ErrorAction Stop</code></pre></div>
+<p>确认提示符在新目录后执行。</p>
+<div class="code"><span class="lang">PowerShell</span><button class="copy" type="button">复制</button><pre><code>composer require psr/log
+if ($LASTEXITCODE) {throw &#39;Require failed. Stop before autoload test.&#39;}
+php -r &quot;require &#39;vendor/autoload.php&#39;; echo interface_exists(&#39;Psr\Log\LoggerInterface&#39;) ? &#39;Composer OK&#39; : exit(1);&quot;
+        if ($LASTEXITCODE) {throw &#39;Autoload failed&#39;}</code></pre></div>
+</article><article><h3>恢复 PHP 项目</h3><p>原机将 composer.json 和 composer.lock 复制到另一空目录，不复制 vendor。执行下方命令，再运行上方自动加载测试，得到 Composer OK。两次均使用 psr/log 3.0.2。</p>
+<p>在可信项目根目录核对 composer.json、composer.lock、scripts 和插件。已有锁文件时用 install 重建 vendor。缺锁时先查仓库或备份，update 会重算版本。若缺 ext- 模块，按 <code>php --ini</code> 找配置，启用匹配模块后重试。</p>
+<div class="code"><span class="lang">PowerShell</span><button class="copy" type="button">复制</button><pre><code>composer install
+if ($LASTEXITCODE) {throw &#39;Install failed&#39;}
+composer check-platform-reqs
+if ($LASTEXITCODE) {throw &#39;Platform mismatch&#39;}</code></pre></div>
+</article><article><h3>第二个空目录 · 验证锁文件恢复</h3><p>如需模拟同机恢复，回到第一个例子的 composer-demo 终端执行。旧目录存在时停止，另选新目录。真实项目应按照自身依赖和测试入口验收。</p>
+<div class="code"><span class="lang">PowerShell</span><button class="copy" type="button">复制</button><pre><code>&amp; {
+    $ErrorActionPreference = &#39;Stop&#39;
+    $src = Join-Path $HOME &#39;composer-demo&#39;
+    $dst = Join-Path $HOME &#39;composer-restore-demo&#39;
+    New-Item -ItemType Directory -Path $dst | Out-Null
+    foreach ($n in &#39;composer.json&#39;,&#39;composer.lock&#39;) {
+        Copy-Item -LiteralPath (Join-Path $src $n) -Destination $dst
+    }
+    Push-Location -LiteralPath $dst
+    try {
+        if (Test-Path vendor) { throw &#39;Target not empty&#39; }
+        composer install
+        if ($LASTEXITCODE) { throw &#39;Install failed&#39; }
+        composer check-platform-reqs
+        if ($LASTEXITCODE) { throw &#39;Platform mismatch&#39; }
+        if ((Get-FileHash .\composer.lock).Hash -ne (Get-FileHash (Join-Path $src &#39;composer.lock&#39;)).Hash) { throw &#39;Lock changed&#39; }
+        php -r &quot;require &#39;vendor/autoload.php&#39;; echo interface_exists(&#39;Psr\Log\LoggerInterface&#39;) ? &#39;Composer OK&#39; : exit(1);&quot;
+        if ($LASTEXITCODE) {throw &#39;Autoload failed&#39;}
+    } finally { Pop-Location }
+}</code></pre></div>
+<p>下载失败保留锁文件，核对实际选用的 PHP、curl、CA 文件及代理是否仍在运行。原机使用每用户安装，安装器检测到的代理只适用于原机。不要依赖旧用户名下的 Composer 路径。</p>
+</article><article><h3>业务项目入口</h3><p>在项目根检查 composer.json 的 scripts、插件和 README。先恢复本地 .env，核对沙盒连接、缓存和密钥来源。用 composer run-script --list 确认入口，按项目要求执行初始化与测试。未核实数据库前不要运行迁移或种子。安装失败查首个缺失扩展和实际 CLI，保留 lock，不用 update 代替 install。自动加载失败或未显示 Composer OK 即停止。</p>
+</article><div class="end"><strong>完成标准　</strong>第二个目录重新生成 vendor，平台检查通过、锁文件一致，显示 Composer OK。</div><div class="steps"><a href="#php-config">上一章 · PHP 配置、扩展与性能优化</a><a href="#quick-start">选择路线</a><a href="#xdebug">下一章 · Xdebug 安装与断点调试</a>
+</div><a class="doc" href="docs/php-tools.md">查看 Markdown 原文 ↗</a>　<a class="doc" href="#top">返回顶部 ↑</a></section><section class="chapter" id="xdebug"><div class="kicker">CHAPTER 12</div><h2>Xdebug 安装与断点调试</h2><p><strong>开始前</strong>　需要做 PHP 断点调试才执行。基础路线可直接进入第 13 或 15 章。</p>
+<article><h3>先匹配 DLL，再修改配置</h3><div class="code"><span class="lang">PowerShell</span><button class="copy" type="button">复制</button><pre><code>php -v
+php --ini
+php -i | Select-String &#39;^(Architecture|Thread Safety|Compiler|PHP API|PHP Extension Build|Zend Extension Build|extension_dir)&#39;
+Select-String -LiteralPath &#39;E:\xampp\php\php.ini&#39; -Pattern &#39;^\s*(zend_extension|extension\s*=.*xdebug|xdebug\.)&#39;</code></pre></div>
+<p>确认 Apache conf\extra\httpd-xampp.conf 中的 PHP 模块加载路径与当前 CLI 构建匹配。必要时在第 10 章仅允许本机访问的 test.php 中临时使用 <code>&lt;?php echo PHP_VERSION, &quot; / TS=&quot;, PHP_ZTS, &quot; / bits=&quot;, PHP_INT_SIZE*8, &quot; / &quot;, php_ini_loaded_file();</code>，用后删除。不要凭 Windows 位数推断 PHP 构建。</p>
+<p>原机 8.5 / x64 / Thread Safety Enabled / VS17 对应 PHP 8.5 TS x64 VS17。Disabled 对应 NTS，不与 TS 混用。下载后核对来源、架构、版本和发布方提供的校验值，私人记录 Get-FileHash 的结果。先备份同名 DLL。Apache 模块路线按 TS 选择。若站点已能正确加载则跳过安装步骤，直接验收。</p>
+</article><article><h3>Xdebug 3 · 可选，原机通过</h3><p>原机使用 PHP 8.5.13 TS x64 VS17、Xdebug 3.5.3、PHP Debug 1.40.2。先用 <code>php -v</code> 及上述 Web 信息 分别核对 PHP 主次版本、架构、Thread Safety 和编译器。按 <a href="https://xdebug.org/download">Xdebug 下载表</a> 选择全部匹配的 Windows DLL，无匹配项就暂停。不要上传完整 PHPInfo。</p>
+<ol>
+<li>备份 Web 实际加载的 php.ini。把 DLL 放到对应 ext 目录，以下示例将文件命名为 php_xdebug.dll。已有 Xdebug 时先检查旧配置，避免重复加载。</li>
+<li>在 OPcache 后合并 <a href="configs/php/xdebug.ini.example">调试配置</a>，只在本机开启。</li>
+</ol>
+<div class="code"><span class="lang">INI</span><button class="copy" type="button">复制</button><pre><code>; 仅限本机，按实际 DLL 名修改，放在 OPcache 之后
+zend_extension=&quot;E:/xampp/php/ext/php_xdebug.dll&quot;
+xdebug.mode=debug
+xdebug.start_with_request=trigger
+xdebug.client_host=127.0.0.1
+xdebug.client_port=9003
+xdebug.discover_client_host=0</code></pre></div>
+<ol start="3">
+<li>重启 Apache，用第 15 章开发模式工具检查 Web PHP 的 Xdebug 及 debug 模式。CLI 另用 <code>php --ri xdebug</code> 检查。若 Apache 无法启动，恢复备份、查看 Apache error.log，核对 DLL 与 PHP 构建。</li>
+</ol>
+</article><article><h3>新建或恢复断点项目</h3><p>在指南根目录执行。若从归档恢复，先检查 .vscode 和文件内容，跳过新建命令。复用项目时不要覆盖已有文件。</p>
+<div class="code"><span class="lang">PowerShell</span><button class="copy" type="button">复制</button><pre><code>&amp; {
+ $ErrorActionPreference=&#39;Stop&#39;
+ $d=&#39;E:\xampp\htdocs\php-test&#39;
+ if(Test-Path -LiteralPath $d){throw &#39;Review existing project&#39;}
+ New-Item -ItemType Directory -Path &quot;$d\.vscode&quot; | Out-Null
+ Copy-Item -LiteralPath .\examples\php-test\debug.php -Destination $d
+ Copy-Item -LiteralPath .\configs\vscode\launch.json.example -Destination &quot;$d\.vscode\launch.json&quot;
+ php -l &quot;$d\debug.php&quot;
+ if ($LASTEXITCODE){throw &#39;Syntax check failed&#39;}
+}</code></pre></div>
+<p>VS Code 打开 <code>E:\xampp\htdocs\php-test</code>，安装并启用 PHP Debug。已按上述命令创建时直接核对监听项。手工恢复才把 <a href="configs/vscode/launch.json.example">启动模板</a> 合入项目 <code>.vscode/launch.json</code>，已有配置只追加 configurations 数组中的对象。</p>
+<div class="code"><span class="lang">JSON</span><button class="copy" type="button">复制</button><pre><code>{
+  &quot;version&quot;: &quot;0.2.0&quot;,
+  &quot;configurations&quot;: [
+    {&quot;name&quot;: &quot;Listen for Xdebug&quot;, &quot;type&quot;: &quot;php&quot;, &quot;request&quot;: &quot;launch&quot;, &quot;hostname&quot;: &quot;127.0.0.1&quot;, &quot;port&quot;: 9003}
+  ]
+}</code></pre></div>
+</article><article><h3>浏览器断点验收 · 原机通过</h3><ol>
+<li>核对刚刚创建或恢复的独立项目。启动文件保存为 .vscode/launch.json。仅信任已检查的独立项目。</li>
+<li>从左侧图标打开“运行和调试”，选择 Listen for Xdebug 并按 F5。快捷键冲突时使用菜单。用下面命令确认监听进程为 Code、地址为 127.0.0.1。</li>
+</ol>
+<div class="code"><span class="lang">PowerShell</span><button class="copy" type="button">复制</button><pre><code>Get-NetTCPConnection -LocalPort 9003 -State Listen |
+    Select-Object LocalAddress,LocalPort,OwningProcess,@{Name=&#39;Process&#39;;Expression={(Get-Process -Id $_.OwningProcess).ProcessName}}</code></pre></div>
+<ol start="3">
+<li>先看<a href="http://localhost/php-test/debug.php">普通页面</a>，应出现 PHP Debug Test OK。在第 7 行乘法处设置断点，打开<a href="http://localhost/php-test/debug.php?XDEBUG_TRIGGER=1">触发调试</a>。浏览器等待时切回编辑器。第 7 行尚未赋值，price 为 120、quantity 为 2。按一次 F10 到第 9 行，total 为 240。</li>
+<li>按 F5 继续，预期最终价格 220。Shift+F5 停止监听。测试完成后将项目移出 Web 根目录。原机记录到第一次 F10，后续计算结果按示例推算。</li>
+</ol>
+<p>未命中时依次核对监听、Web 端 DLL 与触发参数、项目绝对路径。若已归档，需要先恢复测试目录。</p>
+</article><article><h3>启动失败或无法命中</h3><p>CLI 执行 php --ri xdebug；无法加载先核对 DLL 名称、编译器、位数、运行库、扩展目录和重复加载行。Apache 失败先撤回新增配置。快捷键冲突可从“查看 → 运行和调试”打开面板，再用“运行 → 启动调试”。工作区受限时核对来源后只信任测试目录。未监听时先解决端口问题。</p>
+</article><div class="end"><strong>完成标准　</strong>能命中第 7 行并单步到第 9 行，调试停止后浏览器可正常完成请求。</div><div class="steps"><a href="#php-tools">上一章 · Composer 与 PHP 项目恢复</a><a href="#quick-start">选择路线</a><a href="#wordpress">下一章 · WordPress 与数据库恢复</a>
+</div><a class="doc" href="docs/xdebug.md">查看 Markdown 原文 ↗</a>　<a class="doc" href="#top">返回顶部 ↑</a></section><section class="chapter" id="wordpress"><div class="kicker">CHAPTER 13</div><h2>WordPress 与数据库恢复</h2><p><strong>开始前</strong>　仅恢复你有权操作的本地副本。先完成以下隔离，再打开旧网站或执行任何加载 WordPress 的命令。</p>
+<article><h3>先备好对照表 · 完成隔离、导入后再执行查询</h3><p>使用<a href="configs/site-recovery.csv">站点对照表</a>每站保留一对记录。选择正确本地库，按实际表前缀修改 wp_。与备份时使用相同的统计口径。文章和页面按全部状态统计，最新文章按已发布记录统计。</p>
+<div class="code"><span class="lang">SQL</span><button class="copy" type="button">复制</button><pre><code>SELECT DATABASE(), COUNT(*) AS table_count FROM information_schema.tables WHERE table_schema=DATABASE() AND table_type=&#39;BASE TABLE&#39;;
+SELECT post_type, COUNT(*) FROM wp_posts WHERE post_type IN (&#39;post&#39;,&#39;page&#39;,&#39;attachment&#39;) GROUP BY post_type;
+SELECT MAX(post_date) FROM wp_posts WHERE post_type=&#39;post&#39; AND post_status=&#39;publish&#39;;
+SELECT COUNT(*) FROM wp_users;
+SELECT option_name, option_value FROM wp_options WHERE option_name IN (&#39;stylesheet&#39;,&#39;template&#39;,&#39;active_plugins&#39;);</code></pre></div>
+<p>另核对上传文件数和总体积、主题及插件。媒体记录数与磁盘文件数分别进行前后比较。存在差异先检查库名、前缀、备份时间和外部存储。无独立证据填「待验证」。</p>
+</article><article><h3>先隔离，再打开网站 · 待验证</h3><p>仅在独立本地副本操作。先将网站文件、uploads、数据库及原配置做同批次备份。使用脱敏数据。首次启动、访问页面或执行加载 WordPress 的 WP-CLI 命令之前，先断开外网或限制测试环境出站访问，确认没有生产数据库连接、缓存、共享存储或计划任务。不要将 SQL、密钥、归档和备份放进站点根目录。</p>
+<ul>
+<li>在本地副本移除正式 GTM、GA4、广告标签和硬编码统计脚本，检查主题、插件、缓存和服务端转发。必要时使用单独测试属性。先清理本地缓存。</li>
+<li>禁用真实 SMTP、客户通知、CRM、Webhook、支付和第三方 API，换成本地收件箱或沙盒。移除正式密钥，暂停本地自动任务。仅阻止浏览器请求无法隔离服务器发信。</li>
+<li>使用独立浏览器配置。首次访问保持隔离，F12 → Network，保留日志并刷新，筛查 gtm.js、gtag、collect、正式域名和自定义代理。检查本地提交和邮箱点击，确认 generate_lead、emailclick 未发往正式属性，核对后端日志及本地收件箱。发现正式请求先停止，清除配置再测。仅允许本机访问，关闭公网映射；搜索引擎可见性设置只能辅助。</li>
+</ul>
+</article><article><h3>A · 原 htdocs 和数据库均保留</h3><ol>
+<li>先备份两者。检查 E:\xampp\htdocs 下 wp-load.php、wp-config.php、wp-content\uploads。找到 DB_NAME、DB_HOST、DB_USER 和 $table_prefix，人工确认全是本地配置，不复制密码到报告。</li>
+<li>通过本机 phpMyAdmin 打开同名库。用实际表前缀替换下方 wp_，核对本地站点。核对数据库和备份日期后再启动站点。已正常的站点不重复导入。</li>
+<li>确认没有跳转到正式域名，登录后台，按本章末尾验收。若计划保留多个站点，先进入第 14 章设置独立站点。</li>
+</ol>
+<div class="code"><span class="lang">SQL</span><button class="copy" type="button">复制</button><pre><code>SELECT DATABASE(), VERSION();
+SELECT option_name, option_value FROM wp_options WHERE option_name IN (&#39;home&#39;,&#39;siteurl&#39;);
+SELECT post_type, post_status, COUNT(*) FROM wp_posts GROUP BY post_type,post_status;
+SELECT COUNT(*) AS users_count FROM wp_users;</code></pre></div>
+</article><article><h3>B · 网站文件和 SQL 恢复 localhost</h3><ul>
+<li>把原 htdocs 完整保存在网站根目录以外。先用新的空 htdocs，复制同批次站点文件和隐藏的 .htaccess，注意避免多套一层目录。保留原文件副本。</li>
+<li>在 phpMyAdmin 建一个全新的空库 wp_local，选择兼容排序规则。创建仅有该库所需权限的本地用户。核对导入文件中的 USE、DROP、CREATE DATABASE 和 DEFINER。导入失败时重新建空库，不在半导入库上反复重试。</li>
+<li>更新站点副本的 wp-config.php 中数据库连接、表前缀、本地域名和缓存配置。若原地址不同，在加载 wp-settings.php 前临时设置 WP_HOME 与 WP_SITEURL 为 <code>http://localhost</code>，已定义时修改原行。按第 14 章用实际网址替换，处理完再移除临时地址定义。多站网络、子目录安装需要单独方案。</li>
+</ul>
+</article><article><h3>新库恢复操作卡 · 仅适用 B 或 C 的站点副本</h3><ol>
+<li>在本机 phpMyAdmin 主页先看服务器地址、端口和版本。点「数据库 → 新建数据库」，示例 wp_local，按源库选择兼容排序规则。核对左栏新库无表，已存在同名库时另起名称。</li>
+<li>由有权限的本地管理员进入「用户账户 → 添加用户账户」。使用独立用户名，主机选本地 localhost，生成独立密码并私下保管。全局权限留空。保存后点该用户「编辑权限 → 数据库」，只对新库分配所需权限。典型读写用 SELECT、INSERT、UPDATE、DELETE，建表及升级另需 CREATE、ALTER、INDEX、DROP 等，按导入及项目需要限定。无权限时请本地管理员建库。不要把管理员连接写入站点。</li>
+<li>检查导出中的切库与删除指令，确认本地副本。用受限账户选中目标库 → 导入 → 选择同批 SQL 或兼容的压缩文件 → 核对字符集和 SQL 格式 → 执行。过大时按下节 CMD 导入解压后的 SQL。错误时保存首条错误，停止后换空库重试。</li>
+<li>在目标库 SQL 页执行本章开头的查询。按实际前缀核对文章、用户、网址、表数和媒体日期。编辑站点副本 wp-config.php 的 DB_NAME、DB_USER、DB_PASSWORD、DB_HOST 和表前缀。仅单站原网址恢复可跳过地址迁移。多域名进入第 14 章。</li>
+<li>首次请求前断开外部连接，关闭真实邮件和接口，并在加载 wp-settings.php 前核对 DISABLE_WP_CRON 已为 true。按需使用 WP_HTTP_BLOCK_EXTERNAL，浏览器和其他网络客户端仍须单独隔离。检测工具不会代写或预定义常量。任何冲突先修正副本中原有定义，不重复追加。</li>
+</ol>
+</article><article><h3>导出与试导入 · 在 CMD 执行</h3><p>优先通过 phpMyAdmin 导出 SQL，或使用与服务器兼容的 mysqldump；重要数据库备份应验证可导入。每次指定不存在的新输出文件，重定向会覆盖同名文件。以下为 CMD 示例，替换用户名、库名与备份路径，不在命令中填写密码：</p>
+<div class="code"><span class="lang">CMD</span><button class="copy" type="button">复制</button><pre><code>mysqldump -u YOUR_USER -p --single-transaction YOUR_DATABASE &gt; &quot;D:\private-backups\site.sql&quot;</code></pre></div>
+<p>先创建独立测试库，检查 SQL 中的 USE、DROP 和建库指令，再使用对应权限账户导入（不要覆盖原生产库）：</p>
+<div class="code"><span class="lang">CMD</span><button class="copy" type="button">复制</button><pre><code>mysql -u YOUR_USER -p YOUR_TEST_DATABASE &lt; &quot;D:\private-backups\site.sql&quot;</code></pre></div>
+<p>确保备份目录存在、导出命令成功，检查 SQL 文件与导入结果。<code>--single-transaction</code> 主要保证事务型表的一致性；非事务表或并发 DDL 需单独考虑停写等措施。Windows PowerShell 5.1 的重定向编码可能改变 SQL 文件，以上命令使用 CMD。</p>
+<p>WordPress 网站文件与数据库成套恢复，核对 wp-config.php、数据库账号权限、站点 URL、固定链接、媒体、插件及主题；迁移 URL 时避免直接替换序列化数据。不要盲目覆盖 mysql/data，也不要将数据库或完整 phpinfo 上传 GitHub。生产 PHP 版本与本地 8.5 不同的项目需独立兼容测试。</p>
+</article><article><h3>现有 WordPress 站点 · 原机实测</h3><p>已有可用站点时无须重新导库。先隔离正式接口，再按第 15 章执行 --full --wp，并访问首页、内页和后台。应用加载后 PHP 进入 UTC，网站时区由后台“设置 → 常规”单独决定。原机站点 +00:00，与 PHP 启动时的上海时区相差 8 小时。保留业务时区，避免影响排期。</p>
+<p>实测 WordPress 7.2 请求内存 512M，WP_MEMORY_LIMIT 40M，WP_MAX_MEMORY_LIMIT 512M。以当前请求值判断。WP_DEBUG 和 WP_DEBUG_LOG 关闭，display_errors 开启，错误报告从 30719 调整为 4983。仅记录本机开发状态，不作为公网配置。</p>
+</article><article><h3>隔离后的地址核对</h3><p>在 phpMyAdmin 选中目标空库导入的站点，手工核对 wp_options 的 home、siteurl 和后台“设置 → 常规”的时区。若数据库地址已正确但仍外跳，先查临时常量、重定向插件和缓存。登录失败先确认站点根路径及 Cookie 域，使用独立浏览器会话。检查上传目录、备份日期和站点写权限。操作限本地副本。</p>
+</article><article><h3>人工验收 · 保留证据</h3><div class="scroll"><table>
+<thead>
+<tr>
+<th>操作</th>
+<th>合格依据</th>
+<th>失败优先排查</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>检查数据库、表前缀、记录数</td>
+<td>与来源同一批次，文章和用户数量合理</td>
+<td>连接、前缀、导入错误</td>
+</tr>
+<tr>
+<td>首页、文章、后台登录</td>
+<td>无外跳，链接、账户正确</td>
+<td>home、siteurl、Cookie、缓存和 HTTPS</td>
+</tr>
+<tr>
+<td>媒体库及新上传</td>
+<td>历史图片能开，测试图片可上传再删除</td>
+<td>uploads、权限、临时目录与大小限制</td>
+</tr>
+<tr>
+<td>固定链接、主题、插件</td>
+<td>页面布局及导航正常，无新增关键报错</td>
+<td>重写规则、PHP 兼容、日志</td>
+</tr>
+<tr>
+<td>仅在隔离环境测试表单</td>
+<td>本地收件箱收到，正式分析和业务系统无请求</td>
+<td>前端标签与服务端通知分开查</td>
+</tr>
+</tbody></table></div>
+<p>检查第 15 章输出的站点地址、数据库名匹配状态、时区和内存。自动检测不能代替这些人工操作。</p>
+</article><div class="end"><strong>完成标准　</strong>已确认目标站点和数据库、访问及媒体功能，正式业务接口保持隔离。</div><div class="steps"><a href="#xdebug">上一章 · Xdebug 安装与断点调试</a><a href="#quick-start">选择路线</a><a href="#sites">下一章 · 多网站、虚拟主机与 WP-CLI</a>
+</div><a class="doc" href="docs/wordpress.md">查看 Markdown 原文 ↗</a>　<a class="doc" href="#top">返回顶部 ↑</a></section><section class="chapter" id="sites"><div class="kicker">CHAPTER 14</div><h2>多网站、虚拟主机与 WP-CLI</h2><p><strong>开始前</strong>　单一 localhost 原址恢复可跳过。迁往 localhost 但原地址不同时，仅参考本章 WP-CLI 和地址替换，将示例目录和域名改为自己的根站。多个独立站才按全部步骤执行。先完成第 13 章隔离。每个站点对应一个独立站点目录、数据库和本地域名。</p>
+<article><h3>Apache 多站点 · 待验证</h3><p>以 E 盘、80 端口、IPv4 回环为例。先备份 hosts、httpd.conf 和 conf\extra\httpd-vhosts.conf。将网站入口文件放在 <code>E:\projects\coowin\public</code>，与 XAMPP 分开，先用只有站名的 index.html 测试，正式恢复前移除该测试文件。</p>
+<p>用管理员权限编辑 <code>C:\Windows\System32\drivers\etc\hosts</code>，只增加需要且未重复的名称。请勿映射正式域名。</p>
+<div class="code"><span class="lang">文本示例</span><button class="copy" type="button">复制</button><pre><code>127.0.0.1 coowin.test evodek.test coodec.test</code></pre></div>
+<p>检查 httpd.conf 中 <code>Include conf/extra/httpd-vhosts.conf</code> 和 <code>LoadModule rewrite_module modules/mod_rewrite.so</code> 各启用一次。核对现有监听地址和虚拟主机。以下 <a href="configs/apache/httpd-vhosts.conf.example">配置片段</a> 用于干净的本机环境。已有 *:80 配置时先统一地址组并保留首个默认站，避免匹配到错误站点。虚拟主机声明不能限制 Apache 全局监听，另核对 Listen、SSL 及 Windows 防火墙。</p>
+<div class="code"><span class="lang">APACHE</span><button class="copy" type="button">复制</button><pre><code># 待验证 · 仅用于本机独立测试。已有默认主机时先核对，不要重复添加。
+&lt;VirtualHost 127.0.0.1:80&gt;
+    ServerName localhost
+    DocumentRoot &quot;E:/xampp/htdocs&quot;
+    &lt;Location &quot;/&quot;&gt;
+        Require local
+    &lt;/Location&gt;
+&lt;/VirtualHost&gt;
+
+&lt;VirtualHost 127.0.0.1:80&gt;
+    ServerName coowin.test
+    DocumentRoot &quot;E:/projects/coowin/public&quot;
+    &lt;Directory &quot;E:/projects/coowin/public&quot;&gt;
+        Options -Indexes +FollowSymLinks
+        AllowOverride FileInfo
+        Require local
+    &lt;/Directory&gt;
+&lt;/VirtualHost&gt;</code></pre></div>
+<p>复制第二个区块，分别把域名及两处目录改为 evodek.test、coodec.test 和对应的 public 目录。只启用已建目录的站点。先检查语法和主机映射，再重启 Apache。</p>
+<div class="code"><span class="lang">PowerShell</span><button class="copy" type="button">复制</button><pre><code>&amp; &#39;E:\xampp\apache\bin\httpd.exe&#39; -d &#39;E:\xampp\apache&#39; -f &#39;conf/httpd.conf&#39; -t
+&amp; &#39;E:\xampp\apache\bin\httpd.exe&#39; -d &#39;E:\xampp\apache&#39; -f &#39;conf/httpd.conf&#39; -S</code></pre></div>
+<p>应显示 Syntax OK 和正确的域名映射。分别访问 <a href="http://localhost/">http://localhost/</a> 和 <a href="http://coowin.test/">http://coowin.test/</a> 等，确认站点没有串用。停用时撤销对应 hosts 行中的域名和虚拟主机区块，复检并重启，保留数据。需要 HTTPS 时使用本机信任的开发证书，证书 SAN 需覆盖测试域名；单独配置 443 虚拟主机和证书路径，验证无证书警告后再切换 URL。不要复制生产私钥。</p>
+</article><article><h3>导入独立数据库 · 待验证</h3><ol>
+<li>在本地 phpMyAdmin 新建 <code>coowin_local</code>，选与源站兼容的 utf8mb4 排序规则。创建仅允许 localhost 的独立账号，设置唯一密码，仅授予该库所需权限。</li>
+<li>检查 SQL 中的 CREATE DATABASE、USE、DROP、DEFINER 等，确认不会切换或覆盖其他库。选中新建库导入，或按第 13 章使用 CMD。核对表前缀、表数和关键记录。失败时在新的空库重试。</li>
+<li>将网站文件复制至 public。检查 wp-config.php 中 DB_NAME、DB_USER、DB_PASSWORD、DB_HOST 和 $table_prefix，替换为本地值，核对自定义配置、环境变量、对象缓存及 mu-plugins。数据库地址与账号授权主机保持一致。</li>
+<li>暂时在 wp-config.php 加载 wp-settings.php <strong>之前</strong>调整以下常量，已有定义直接修改。以下按单站根目录示例填写，子目录与多站点另行核对。</li>
+</ol>
+<div class="code"><span class="lang">PHP</span><button class="copy" type="button">复制</button><pre><code>define(&#39;WP_ENVIRONMENT_TYPE&#39;, &#39;local&#39;);
+if (!defined(&#39;DISABLE_WP_CRON&#39;)) { define(&#39;DISABLE_WP_CRON&#39;, true); }
+define(&#39;WP_HOME&#39;, &#39;http://coowin.test&#39;);
+define(&#39;WP_SITEURL&#39;, &#39;http://coowin.test&#39;);</code></pre></div>
+<p>以上常量不会自动阻止追踪、邮件或外部任务。只调整两个 URL 也不会更新正文、媒体和序列化选项。</p>
+</article><article><h3>WP-CLI · 可选，待验证</h3><p>联网准备工具时，按 <a href="https://make.wordpress.org/cli/handbook/guides/installing/">官方 Windows 说明</a> 下载并核验 wp-cli.phar，放入 <code>E:\tools\wp-cli</code>，在同一目录建立 wp.bat，内容如下。将该目录加入用户 Path，重开 PowerShell 后执行 <code>wp --info</code> 核对 PHP 路径。</p>
+<div class="code"><span class="lang">BAT · 文件内容</span><button class="copy" type="button">复制</button><pre><code>@echo off
+&quot;E:\xampp\php\php.exe&quot; &quot;%~dp0wp-cli.phar&quot; %*</code></pre></div>
+<p>完成隔离后在网站副本目录确认数据库。先核对路径和库名，再执行其余检查。</p>
+<div class="code"><span class="lang">PowerShell</span><button class="copy" type="button">复制</button><pre><code>Set-Location -LiteralPath &#39;E:\projects\coowin\public&#39; -ErrorAction Stop</code></pre></div>
+<div class="code"><span class="lang">PowerShell</span><button class="copy" type="button">复制</button><pre><code>wp config get DB_HOST
+wp config get DB_NAME
+wp core version
+wp plugin list
+wp theme list
+wp db check</code></pre></div>
+</article><article><h3>地址替换与最终验收 · 待验证</h3><p>先再次导出本地库快照，替换示例中的源地址。以下只预演单站点迁移，保留 guid。</p>
+<div class="code"><span class="lang">PowerShell</span><button class="copy" type="button">复制</button><pre><code>wp search-replace &#39;https://www.example.com&#39; &#39;http://coowin.test&#39; --skip-columns=guid --dry-run</code></pre></div>
+<p>确认命中表、行数及域名正确后，在隔离的本地副本手动去掉 <code>--dry-run</code> 执行，复跑预演检查剩余匹配。插件自建表及其他协议需分别检查。也可使用支持序列化的迁移工具，避免直接全库文本替换。核对数据库 home 和 siteurl 后移除临时 URL 常量，确认无跳转。异常时恢复快照。</p>
+<p>登录后台 → 设置 → 固定链接，保持原结构保存。访问首页、内页、后台及媒体，上传测试图，检查主题、插件、PHP 日志与表单隔离。404 先查 rewrite_module、.htaccess 和 AllowOverride。对照生产 PHP 版本再做兼容测试。</p>
+</article><article><h3>每站单独核对</h3><p>用 httpd -S 确认实际映射。第 15 章指定 --web-root 和 --host，二者必须对应同一个 DocumentRoot。工具只测试回环 HTTP 根站，HTTPS、反代或子目录单独验收。迁移失败先恢复本地数据库快照，再检查 hosts 和虚拟主机，避免对错误站点重复替换。</p>
+</article><div class="end"><strong>完成标准　</strong>各域名返回自己的内容，后台与数据库不串站，地址替换预演已经复查。</div><div class="steps"><a href="#wordpress">上一章 · WordPress 与数据库恢复</a><a href="#quick-start">选择路线</a><a href="#environment-check">下一章 · 开发环境综合验收</a>
+</div><a class="doc" href="docs/sites.md">查看 Markdown 原文 ↗</a>　<a class="doc" href="#top">返回顶部 ↑</a></section><section class="chapter" id="environment-check"><div class="kicker">CHAPTER 15</div><h2>开发环境综合验收</h2><p><strong>开始前</strong>　在指南根目录打开 PowerShell。下面两套检查各有用途。先核实路径，纯 PHP 测试不需要 WordPress。</p>
+<p>本版指南为 V1.5.4，脚本和报告仍标注 V1.5.3。已验收过同一环境且无配置变化时，无需因阅读界面升级重复检测。</p>
+<div class="resources"><a href="#acceptance">选择验收模块 ↗</a><a href="report.html">查看 Windows / PHP 报告 ↗</a></div><article><h3>Windows 真机 · 一组命令完成 T04–T06</h3><p>在可信本地开发机上，从含 index.html 的原始目录打开普通 Windows PowerShell。完成第 01 章，启动 Apache 和数据库，停止 VS Code 的 Xdebug 监听。联合流程适合完整开发环境；只装部分模块请改用下方单项命令。它不会安装软件、改配置或重启服务。会写入日志、测试会话、临时 PHP 文件及私人报告。</p>
+<p>下方整组只运行一次。确认第 13 章的数据库、邮件、支付、统计、第三方接口及网络隔离后才输入 YES。回车跳过站点。预期值来自备份档案，空白保留为 SKIP。仅使用站点副本，不输入密码。默认目标时区为 +00:00。</p>
+<div class="code"><span class="lang">PowerShell</span><button class="copy" type="button">复制</button><pre><code>&amp; {
+ $ErrorActionPreference=&#39;Stop&#39;
+ $plan=@{
+  XamppRoot=&#39;E:\xampp&#39;
+  WebRoot=&#39;E:\xampp\htdocs&#39;
+  WorkRoot=&#39;D:\dev-test&#39;
+  ReportDirectory=&#39;D:\dev-reports\V1.5.4&#39;
+  SiteHost=&#39;localhost&#39;
+  SiteTimezone=&#39;+00:00&#39;
+  HttpPort=80
+  HttpsPort=443
+  DbPort=3306
+  DebugPort=9003
+ }
+ .\scripts\run-windows.ps1 @plan -Interactive
+ Write-Host &quot;Exit code $LASTEXITCODE&quot;
+}</code></pre></div>
+<p>输出目录按时间和随机编号新建。使用 report.html 导入 combined.json。它合并全机、联合验收与清理结果，保留各阶段 SKIP，含有分项和汇总项。不要叠加各文件计数。environment-*.md 为 Windows 阶段，finish.json 含 php.json，cleanup.txt 为只读盘点。若启动前失败，先看终端首条错误。默认检查 HTTPS 端口归属，无 HTTPS 可加 -NoHttps。该端口检查不验证 TLS 或网站内容。</p>
+<p>主机限 localhost、127.0.0.1 或 .test 根站，通过本机 HTTP 直连。HTTPS 强制跳转、子目录和多站网络需单独人工验收。自定义端口要与服务配置一致。报告保存到站点外的私人普通目录，不用链接目录。完整模式仍与原机基准对照，兼容重建的差异需要人工记录。未运行 Windows 时不可用示例替代。</p>
+<p>每项可填 300 字以内的备注，导出进度会包含备注，勿填凭据。旧进度来自其他机器时先重置或逐条复核。完成联合检查后直接处理异常与人工项，下方命令仅用于分项复测。</p>
+</article><article><h3>选择检查范围</h3><div class="scroll"><table>
+<thead>
+<tr>
+<th>模式</th>
+<th>实际检测</th>
+<th>不包含</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>全机 PowerShell</td>
+<td>PATH、工具、扩展、PHP CLI、Composer、可选端口及 Apache 语法</td>
+<td>不验证数据库登录、断点、真实站点</td>
+</tr>
+<tr>
+<td>PHP base 默认</td>
+<td>XAMPP 的 PHP、8 个基础扩展、日志、临时目录和 Session</td>
+<td>不强制 Xdebug、OPcache</td>
+</tr>
+<tr>
+<td>PHP dev</td>
+<td>原机 17 项扩展、Xdebug 参数、OPcache 实际刷新</td>
+<td>不执行 VS Code 断点或 Composer 安装</td>
+</tr>
+<tr>
+<td>加 --wp</td>
+<td>当前模式再加载本地 WordPress、核对主机、地址与可选业务目标</td>
+<td>不证明数据库内容或全部插件可用</td>
+</tr>
+</tbody></table></div>
+<p>原机完整开发目标使用全机检查、PHP dev 加 --wp，再做断点及网站人工验证。只需要部分工具时在下方勾选适用范围。清单和脚本分别选择范围。下方进度可导入、导出。接受 V1.5.1 至 V1.5.4 清单 JSON，报告请另用报告查看器。</p>
+</article><article><h3>PHP 专项 · V1.2.1</h3><p>启动 Apache，确认网站目录是 localhost 或自定义 .test 的真实根目录，仅在本机执行。脚本必须在 Web 目录外。会写入两条日志，创建并尝试清理临时入口、测试 Session、缓存与临时文件。强制中断时按第 17 章检查残留。只测试 PHP 的第一条命令如下。</p>
+<div class="code"><span class="lang">PowerShell</span><button class="copy" type="button">复制</button><pre><code>$php = &#39;E:\xampp\php\php.exe&#39;
+&amp; $php .\scripts\php-local-check.php --profile=base --full
+$LASTEXITCODE</code></pre></div>
+<p>完成调试环境后选 dev。<strong>只有已隔离的根站才加 --wp</strong>，它会运行插件初始化，可能产生写入。运行前先人工确认数据库是本地副本。工具中指定的期望库名用于加载之后的比对，不会切换数据库。用实际值替换 wp_local 和 +00:00。没有业务目标时去掉对应参数，结果显示 SKIP。</p>
+<div class="code"><span class="lang">PowerShell</span><button class="copy" type="button">复制</button><pre><code>&amp; &#39;E:\xampp\php\php.exe&#39; .\scripts\php-local-check.php --profile=dev --full --wp --expect-db=wp_local --expect-prefix=wp_ --site-tz=+00:00 --baseline
+$LASTEXITCODE</code></pre></div>
+<p>多站点示例。更换 XAMPP 根目录也要修改 php.exe 路径。站点根目录直接包含 wp-config.php 和 wp-load.php。只允许 localhost、127.0.0.1 和 .test，本机 HTTP 直连，不跟随跳转。工具先检查 Host 与 DocumentRoot，WordPress 加载后再核对 home 和可选 DB_NAME。</p>
+<div class="code"><span class="lang">PowerShell</span><button class="copy" type="button">复制</button><pre><code>&amp; &#39;D:\xampp\php\php.exe&#39; .\scripts\php-local-check.php --xampp-root=D:\xampp --web-root=E:\projects\coowin\public --host=coowin.test --port=80 --profile=base --wp --expect-db=coowin_local --full</code></pre></div>
+<p>基础扩展为 mysqli、pdo_mysql、curl、mbstring、openssl、fileinfo、dom、SimpleXML。开发模式还检查 pdo_sqlite、sqlite3、gd、intl、zip、exif、Phar、Xdebug、Zend OPcache。</p>
+<p>工具面向 Apache 模块、PHP 8.2+、Asia/Shanghai、XAMPP 目录结构和 files 会话。--full 展开 47 项参数和扩展。扫描只覆盖简单 INI 赋值及根 .htaccess。检查 Local/Master、异常差异与 SKIP，人工确认时区、内存和插件。看到 A → B 通过后，确认 Tracked temporary files removed。第 18 章的 36 项通过属于 V1.0.1 历史记录，新版不强求同一计数。</p>
+</article><article><h3>全机检查与报告 · V1.5.3</h3><div class="code"><span class="lang">PowerShell</span><button class="copy" type="button">复制</button><pre><code>.\scripts\check-environment.ps1 -XamppRoot &#39;E:\xampp&#39; -CheckLocalServices -ReportDirectory &quot;$env:TEMP\dev-environment-reports&quot;
+$LASTEXITCODE</code></pre></div>
+<p>按需加 -CheckHttps。默认端口 80、3306，可选 443。TCP 连通后尝试核对监听 PID 和程序路径，权限不足或 MariaDB 使用其他程序名时需人工核对。需保留完整目录供脚本读取扩展清单。Composer 探测 composer.bat，WP-CLI 探测 wp.bat。项目采用其他启动器时另行核实。</p>
+<p>打开 <a href="report.html">报告查看器</a> 选择输出目录最新 environment-*.json。报告保存在本机临时目录，长期留档请复制到私人目录。可分别打开全机和 PHP JSON，每次查看一份。报告按明细重新统计，可筛选，打印完整报告。真实报告分享前检查路径和账号信息。</p>
+</article><article><h3>如何判断恢复完成</h3><div class="scroll"><table>
+<thead>
+<tr>
+<th>返回值</th>
+<th>本版全机与 PHP 工具</th>
+<th>下一步</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>0</td>
+<td>已执行检测没有 FAIL 或 WARN</td>
+<td>复核跳过项、手动项目和目标站点</td>
+</tr>
+<tr>
+<td>1</td>
+<td>有 WARN，无 FAIL</td>
+<td>确认环境差异或需修正项</td>
+</tr>
+<tr>
+<td>2</td>
+<td>存在 FAIL 或参数错误</td>
+<td>先解决首个相关失败</td>
+</tr>
+<tr>
+<td>无 SUMMARY 或脚本异常</td>
+<td>运行未完成</td>
+<td>检查路径、执行策略、模块或权限</td>
+</tr>
+</tbody></table></div>
+<p>历史全机 V1.3 的 1 代表失败，勿混用。手动勾选只表示本人复核。切换模块会改变分母，工具输出不会自动改变清单。进度取决于当前浏览器本地存储，迁移设备前另存结果。</p>
+</article><article><h3>数据协议</h3><p>Version、GeneratedAt、Summary、Results；每项包含 Name、Status、Detail、Advice。页面依据明细重新计算统计，支持 UTF-8 BOM，未知模块归入其他，未知状态或缺失明细字段拒绝导入。报告大小限制 5 MB、最多 10000 条。PASS/WARN/FAIL/SKIP 分别为通过/警告/失败/跳过。</p>
+</article><article><h3>T04 · 选择 Windows 模块</h3><p>Full 检查原机工具，Basic 检查 Git 和编辑器，Web 增加 PHP、Composer、Apache、数据库和可选 WP-CLI。自选时 -Modules 取代预设，支持 Python、Node、Git、Editor、PHP、Composer、Apache、Database、WPCLI。Xdebug、WordPress 运行和断点仍按 T05、T06 验收。指定 -Exact 可将 PHP 路径、Apache 语法、目录和端口归属异常升级为失败。Git 凭据管理器未安装可跳过，需自行验证认证方式。</p>
+<div class="code"><span class="lang">PowerShell</span><button class="copy" type="button">复制</button><pre><code>.\scripts\check-environment.ps1 -Profile Web -XamppRoot &#39;E:\xampp&#39; -HttpPort 80 -DbPort 3306 -CheckLocalServices -Exact -ReportDirectory &quot;$env:TEMP\dev-environment-reports&quot;
+$LASTEXITCODE</code></pre></div>
+<p>自选示例只检两项。HTTPS 检查需另外加 -CheckHttps 和 -HttpsPort 443。检查进程不证明证书或数据库登录成功。</p>
+<div class="code"><span class="lang">PowerShell</span><button class="copy" type="button">复制</button><pre><code>.\scripts\check-environment.ps1 -Modules @(&#39;Git&#39;,&#39;Editor&#39;)</code></pre></div>
+</article><article><h3>T05 · 站点与原机基准</h3><p>确认站点是隔离副本，已核实真实连接和表前缀，禁用外部业务与 WP Cron。替换下方库名、表前缀和时区。--baseline 在两端逐项显示原机资源、错误报告和会话等目标差异，版本差异提示 WARN。基础模式仍要求 XAMPP 路径、日志和上海时区，默认跳过原机资源限制。47 项跨端比较与基准核对分别判断。目标是重现历史本地环境，旧配置不作为公网推荐。</p>
+<div class="code"><span class="lang">PowerShell</span><button class="copy" type="button">复制</button><pre><code>$report=Join-Path $env:TEMP (&#39;php-check-&#39;+[guid]::NewGuid().ToString(&#39;N&#39;)+&#39;.json&#39;)
+&amp; &#39;E:\xampp\php\php.exe&#39; .\scripts\php-local-check.php --profile=dev --full --baseline --wp --expect-db=wp_local --expect-prefix=wp_ --site-tz=+00:00 &quot;--json=$report&quot;
+$LASTEXITCODE
+$report</code></pre></div>
+<p>仅写入新文件。报告中的 WordPress overall 汇总启动、当前连接的 SELECT DATABASE()、配置库名、前缀、home/site URL、时区、计划任务及启动期间最后一条 PHP 错误变化。缺少目标会产生 SKIP；该汇总不代表 PHP 全部通过。加载未到达 WordPress 时查 Web suite incomplete，不能判通过。检查期间仍需人工查看日志，工具不保证识别每条警告。</p>
+</article><article><h3>可选捷径 · 一份报告复核 T05 与部分 T06</h3><p>适配原机 E:\xampp、localhost 的 HTTP 根站、80 端口、9003 调试端口及站点时区 +00:00。可改用参数 --xampp-root、--web-root、--host、--port、--db-port、--debug-port、--report-dir、--expect-db、--expect-prefix、--site-tz，均用 --名称=值，含空格时给整个参数加引号。独立调用只查编辑器用 --editor-only。先关闭 VS Code 的调试监听。自动测试会短暂监听本机 9003、创建并清理随机测试入口、写入日志及测试会话。仅在可信的本地开发副本执行。先在指南根目录完成第 01 章校验。</p>
+<div class="code"><span class="lang">PowerShell</span><button class="copy" type="button">复制</button><pre><code>&amp; &#39;E:\xampp\php\php.exe&#39; .\scripts\finish-check.php</code></pre></div>
+<p>默认跳过 WordPress。<strong>仅在第 13 章的本地数据库、业务接口和外部网络隔离确认完成后</strong>，才改用下方命令。两者选一。--isolated 只表示操作者已确认，不能自动隔离插件或阻止邮件。</p>
+<div class="code"><span class="lang">PowerShell</span><button class="copy" type="button">复制</button><pre><code>&amp; &#39;E:\xampp\php\php.exe&#39; .\scripts\finish-check.php --isolated --site-tz=+00:00</code></pre></div>
+<p>联合工具从 wp-config.php 的常规字面量判定本机连接。只有显式传入预期库名、前缀和时区时才分别核验这些目标。明确不匹配会在加载站点前停止。无法识别的配置或非本地库地址会提醒并跳过。数据内容按第 13 章对照。报告写入 D:\dev-reports\V1.5.3\Finish 的独立子目录。用 report.html 导入 finish.json，包含 PHP 分项。同目录 php.json 是未合并的 PHP 结果，不要相加。PHP report 通过只证明计数与退出码匹配。真实界面与登录等保留为 SKIP。</p>
+<p>协议测试命中第 7 行、单步至第 9 行读取 240，与 VS Code 界面测试分开。若要在编辑器复测，等脚本结束后按第 12 章操作。</p>
+</article><article><h3>T06 · 实机收尾</h3><p>按第 12 章验证第 7 行命中和 F10 后 total 为 240。按第 13 章验证登录、文章、媒体、表单及业务隔离。第 17 章清理后导出进度到私人介质。不适用项写明原因，异常和待验证项不算完成。</p>
+</article><article id="acceptance"><h3>本次恢复清单</h3><label>验收范围　<select id="profile"><option value="full">原机完整开发环境</option><option value="basic">基础工作站</option><option value="web">PHP 与 WordPress</option><option value="custom">自选模块</option></select></label><div class="checks"><label><input type="checkbox" data-module value="0" data-sets="full web basic" disabled checked>基础</label><label><input type="checkbox" data-module value="1" data-sets="full" >Python</label><label><input type="checkbox" data-module value="2" data-sets="full" >Node.js</label><label><input type="checkbox" data-module value="3" data-sets="full" >GitHub</label><label><input type="checkbox" data-module value="4" data-sets="web full" >PHP / XAMPP</label><label><input type="checkbox" data-module value="5" data-sets="full web" >Composer</label><label><input type="checkbox" data-module value="6" data-sets="full" >Xdebug / OPcache</label><label><input type="checkbox" data-module value="7" data-sets="full web" >WordPress</label><label><input type="checkbox" data-module value="8" data-sets="" >多站点</label><label><input type="checkbox" data-module value="9" data-sets="" >WP-CLI</label><label><input type="checkbox" data-module value="10" data-sets="" >HTTPS</label></div><div id="count" aria-live="polite"></div><div class="progress"><div id="bar"></div></div><div class="checks"><label><input type="checkbox" data-task="0-0" data-group="0">基础 · Windows 目录、备份和 PATH 已核对</label><label><input type="checkbox" data-task="0-1" data-group="0">基础 · Git 本地状态、远程和编辑器设置正确</label><label><input type="checkbox" data-task="0-2" data-group="0">基础 · VS Code 扩展、终端、预览与手动格式化通过</label><label><input type="checkbox" data-task="0-3" data-group="0">基础 · 临时入口已清理，归档与验收记录可读</label><label><input type="checkbox" data-task="1-0" data-group="1">Python · 新解释器和 pip 路径正确</label><label><input type="checkbox" data-task="1-1" data-group="1">Python · 依赖与项目测试通过</label><label><input type="checkbox" data-task="2-0" data-group="2">Node.js · 锁文件和运行版本匹配</label><label><input type="checkbox" data-task="2-1" data-group="2">Node.js · 启动或构建成功</label><label><input type="checkbox" data-task="3-0" data-group="3">GitHub · 认证、模拟推送和分支核对通过</label><label><input type="checkbox" data-task="3-1" data-group="3">GitHub · 授权测试仓库实际推送与远端哈希一致</label><label><input type="checkbox" data-task="4-0" data-group="4">PHP / XAMPP · Apache 与数据库可用，已核对进程</label><label><input type="checkbox" data-task="4-1" data-group="4">PHP / XAMPP · CLI 与 Web 路径、参数及扩展确认</label><label><input type="checkbox" data-task="4-2" data-group="4">PHP / XAMPP · 日志、Session、临时目录实际读写通过</label><label><input type="checkbox" data-task="4-3" data-group="4">PHP / XAMPP · 编辑器 PHP 语法错误提示已验证</label><label><input type="checkbox" data-task="5-0" data-group="5">Composer · 诊断和平台要求通过</label><label><input type="checkbox" data-task="5-1" data-group="5">Composer · 锁文件恢复及自动加载通过</label><label><input type="checkbox" data-task="6-0" data-group="6">Xdebug / OPcache · 开发模式检查及缓存刷新通过</label><label><input type="checkbox" data-task="6-1" data-group="6">Xdebug / OPcache · 浏览器断点、变量与 F10 已验证</label><label><input type="checkbox" data-task="7-0" data-group="7">WordPress · 正式接口已隔离，URL、库名与表前缀匹配</label><label><input type="checkbox" data-task="7-1" data-group="7">WordPress · 文章、媒体、新上传、固定链接和后台可用</label><label><input type="checkbox" data-task="7-2" data-group="7">WordPress · 插件与业务时区人工确认，日志无新增关键异常</label><label><input type="checkbox" data-task="8-0" data-group="8">多站点 · 逐个域名、根目录、数据库和本机限制已核对</label><label><input type="checkbox" data-task="9-0" data-group="9">WP-CLI · 已验证目标并完成迁移预演</label><label><input type="checkbox" data-task="10-0" data-group="10">HTTPS · 证书、域名、443 及浏览器信任已核对</label></div><p class="hint" id="notice">取消模块后暂不计分，重新选中可恢复进度。不适用项从分母扣除。重置会清空所有模块的状态。导入会覆盖当前清单，请先导出留存。</p><div class="io"><button id="saveProgress">导出进度</button><button id="loadProgress">导入进度</button><input id="progressFile" type="file" accept=".json" hidden><span id="progressMsg" role="status"></span></div><button id="reset" type="button">重置全部验收记录</button></article><div class="end"><strong>完成标准　</strong>记录环境、工具版本、实际已测、跳过与待确认项。通过后再清理。</div><div class="steps"><a href="#sites">上一章 · 多网站、虚拟主机与 WP-CLI</a><a href="#quick-start">选择路线</a><a href="#troubleshooting">下一章 · 故障排查与解决方法</a>
+</div><a class="doc" href="docs/environment-check.md">查看 Markdown 原文 ↗</a>　<a class="doc" href="#top">返回顶部 ↑</a></section><section class="chapter" id="troubleshooting"><div class="kicker">CHAPTER 16</div><h2>故障排查与解决方法</h2><p><strong>开始前</strong>　保留原始错误和最近一次成功记录。一次只变更一项，重跑受影响的检查。</p>
+<article><h3>联合检查速查</h3><div class="scroll"><table>
+<thead>
+<tr>
+<th>输出</th>
+<th>处理</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>Inventory unavailable / empty inventory</td>
+<td>在同一用户的新窗口执行 code.cmd --list-extensions --show-versions。先查 CLI 路径与退出码</td>
+</tr>
+<tr>
+<td>Missing reference manifest</td>
+<td>重新解压完整包，核对 configs/vscode/extensions.txt</td>
+</tr>
+<tr>
+<td>Independent ... mismatch</td>
+<td>先核对独立档案、选定站点和配置，不尝试改库名来消除报错</td>
+</tr>
+<tr>
+<td>WordPress skipped / unchecked</td>
+<td>核对隔离、站点路径、数据库地址、预期值及动态配置</td>
+</tr>
+<tr>
+<td>Local debugger port unavailable</td>
+<td>停止自己的 VS Code 调试监听，保留 Apache；不要强制结束未知进程</td>
+</tr>
+<tr>
+<td>Missing or ambiguous</td>
+<td>查看前面首次异常，核对报告目录、PHP 启动输出与写入权限</td>
+</tr>
+<tr>
+<td>进度不同</td>
+<td>先导出当前记录，确认来源和机器后再导入。导入会替换现有进度</td>
+</tr>
+</tbody></table></div>
+</article><article><h3>现场排查 · 2026-12-22</h3><div class="scroll"><table>
+<thead>
+<tr>
+<th>症状</th>
+<th>核对与处理</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>日志只在终端显示</td>
+<td>检查 E:\xampp\php\logs 是否存在，按第 10 章补建。通过 CLI 和 Web 实际标记确认写入</td>
+</tr>
+<tr>
+<td>两端均报 PDO 驱动缺失</td>
+<td>检查工具版本。V1.0 误将下划线替换成空格。用 V1.2.1 和 php -m 核对 pdo_mysql、pdo_sqlite</td>
+</tr>
+<tr>
+<td>修改后仍是 Berlin</td>
+<td>查找全部启用的 date.timezone，保留一个，重启 Apache。应用加载后的 UTC 单独判断</td>
+</tr>
+<tr>
+<td>替换文件提示路径格式不合法</td>
+<td>临时文件与正式配置放同一目录，使用明确、唯一的回滚文件路径</td>
+</tr>
+<tr>
+<td>断点后浏览器转圈</td>
+<td>看 VS Code 是否暂停在断点。F10 查看下一行，F5 继续执行</td>
+</tr>
+</tbody></table></div>
+<p>记录真实问题，优先最小改动。</p>
+</article><article><h3>命令无法识别</h3><p>检查 PATH 和实际安装位置，重新启动终端。两条 Git 命令粘贴成一行会报 no action specified，逐条执行。</p>
+<div class="code"><span class="lang">PowerShell</span><button class="copy" type="button">复制</button><pre><code>where.exe git
+where.exe code</code></pre></div>
+</article><article><h3>VS Code 权限冲突</h3><p>Another instance of Code is already running as administrator：保存文件，关闭所有 VS Code 窗口，必要时结束残留进程，以普通用户重新打开。</p>
+</article><article><h3>扩展下载失败</h3><p>socket hang up / ECONNRESET：取消批量任务，检查网络与代理，通过图形界面逐个安装；不要关闭 TLS 校验。</p>
+<div class="code"><span class="lang">PowerShell</span><button class="copy" type="button">复制</button><pre><code>code --list-extensions</code></pre></div>
+</article><article><h3>认证取消</h3><p>User canceled device code authentication：先检查账号列表，再按需重新登录。</p>
+<div class="code"><span class="lang">PowerShell</span><button class="copy" type="button">复制</button><pre><code>git credential-manager github list</code></pre></div>
+</article><article><h3>临时配置反复出现</h3><p>设置同步或 Postman 可能重新写入旧配置和临时指令路径。备份后清理，不删除云端数据；检查扩展是否重新生成。</p>
+</article><article><h3>路径不存在</h3><p>测试目录已删除不代表运行环境故障。重新创建空测试目录即可。</p>
+</article><article><h3>Codex 暂缓</h3><p>本次安装未成功，未纳入基础验收；不影响其他工具，后续单独研究。</p>
+</article><article><h3>Apache 检测误报与退出码</h3><p><code>httpd.exe -t</code> 可将 Syntax OK 写到 stderr；应结合原生程序退出码判定。preview.3 修复后实机返回 Exit 0: Syntax OK。详见 <a href="#environment-check">环境检测</a>。</p>
+</article><article><h3>实际故障速查</h3><div class="scroll"><table>
+<thead>
+<tr>
+<th>现象</th>
+<th>排查与处理</th>
+<th>验收</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>Python 出现多个路径</td>
+<td>检查 WindowsApps 别名、sys.executable</td>
+<td>实际解释器符合预期</td>
+</tr>
+<tr>
+<td>npm.ps1 PSSecurityException</td>
+<td>检查执行策略；按需 CurrentUser RemoteSigned 或 npm.cmd</td>
+<td>npm / npx 返回版本</td>
+</tr>
+<tr>
+<td>下载 PS1 未签名</td>
+<td>审阅可信脚本，检查 Zone.Identifier，仅解除该文件锁定</td>
+<td>脚本正常执行</td>
+</tr>
+<tr>
+<td>VS Code 恢复旧扩展</td>
+<td>暂停同步、人工精简，不清除云端数据</td>
+<td>核对原机 13 项和新增 3 项</td>
+</tr>
+<tr>
+<td>Postman 临时路径警告</td>
+<td>备份设置后删除确认失效的指令路径</td>
+<td>配置无对应警告</td>
+</tr>
+<tr>
+<td>PHP 扩展缺失</td>
+<td>确认加载 php.ini，启用匹配扩展，重启 Apache</td>
+<td>CLI 和 Web 分别核验</td>
+</tr>
+<tr>
+<td>XAMPP 复制后路径错误</td>
+<td>核对 ServerRoot、配置和端口，先备份</td>
+<td>httpd -t、实际站点、phpMyAdmin</td>
+</tr>
+<tr>
+<td>Apache Syntax OK 却被判 WARN</td>
+<td>stderr 不等于失败，检查实际退出码</td>
+<td>preview.3 实机 Exit 0</td>
+</tr>
+<tr>
+<td>多个正常工具突然 FAIL</td>
+<td>检查检测脚本退出码作用域回归，不盲目重装工具</td>
+<td>preview.3 50 PASS / 0 FAIL</td>
+</tr>
+</tbody></table></div>
+<p>以上包含本次实际问题与针对迁移风险的建议排查；不表示所有潜在异常都已实机复现。</p>
+</article><article><h3>端口与进程 · 待验证</h3><p>80 / 443 常用于 Apache，3306 用于数据库，5500 用于 Live Server，3000 / 5173 / 8000 常见于开发服务器，9003 用于 Xdebug 3 的编辑器监听。按实际配置为准。</p>
+<div class="code"><span class="lang">PowerShell</span><button class="copy" type="button">复制</button><pre><code>Get-NetTCPConnection -State Listen | Where-Object { $_.LocalPort -in 80,443,3306,5500,3000,5173,8000,9003 } | Select-Object LocalAddress,LocalPort,OwningProcess</code></pre></div>
+<p>把下方 1234 换成查询到的 PID。先确认程序路径和服务名称，不直接结束进程。</p>
+<div class="code"><span class="lang">PowerShell</span><button class="copy" type="button">复制</button><pre><code>Get-Process -Id 1234 | Select-Object Id,ProcessName,Path</code></pre></div>
+</article><article><h3>按症状定位 · 待验证</h3><div class="scroll"><table>
+<thead>
+<tr>
+<th>现象</th>
+<th>处理与复核</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>Apache 启动后立即停止</td>
+<td>查 apache/logs/error.log、httpd -t、端口及 DLL。经确认后从所属控制面板停止冲突服务或调整 Listen、虚拟主机和访问地址，再检查当前站点。</td>
+</tr>
+<tr>
+<td>MariaDB 启动异常</td>
+<td>看控制面板日志、my.ini 的 datadir 和 port、服务占用和权限。先保护停库副本，避免删除日志或覆盖 data。恢复后实际登录并查询测试库。</td>
+</tr>
+<tr>
+<td>网站跳转正式域名</td>
+<td>保持隔离。查 hosts、httpd -S、home/siteurl、HTTPS 强制规则及缓存。</td>
+</tr>
+<tr>
+<td>Composer 报 ext 缺失</td>
+<td>核对 php --ini 和 php -m，确认 CLI 解释器，补齐匹配的扩展后运行平台检查。</td>
+</tr>
+<tr>
+<td>npm ci 报错</td>
+<td>检查终端所在目录、锁文件、Node 版本和项目 .npmrc，不直接删除锁文件。</td>
+</tr>
+<tr>
+<td>ModuleNotFoundError</td>
+<td>核对 sys.executable、pip 路径及 VS Code 解释器，恢复到同一个项目环境。</td>
+</tr>
+<tr>
+<td>GitHub 404 或拒绝推送</td>
+<td>核对私库 URL、账户授权、分支保护和团队权限。先 fetch 查看远程变化。</td>
+</tr>
+<tr>
+<td>静态预览空白</td>
+<td>打开项目根目录，F12 看 Console 和 Network 中的 404，检查资源相对路径；PHP 改走 Apache。</td>
+</tr>
+</tbody></table></div>
+</article><article><h3>新版常见中断点</h3><div class="scroll"><table>
+<thead>
+<tr>
+<th>输出</th>
+<th>处理</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>Host 或 DocumentRoot 不匹配、HTTP 404</td>
+<td>停止 WordPress 测试，核对第 14 章 httpd -S、端口和实际根目录</td>
+</tr>
+<tr>
+<td>Session second request 失败</td>
+<td>查 tmp 权限、Cookie 适用域、Secure 与 HTTP，勿清空其他会话</td>
+</tr>
+<tr>
+<td>缺少 Xdebug</td>
+<td>非调试项目使用 base，完整复原查第 12 章</td>
+</tr>
+<tr>
+<td>全机 PASS 但页面不对</td>
+<td>端口通过只表示能连接，核对 PID、站点标记、数据库和页面内容</td>
+</tr>
+<tr>
+<td>复制失败</td>
+<td>框内代码会选中，按 Ctrl+C。多行命令在正确终端整段粘贴</td>
+</tr>
+</tbody></table></div>
+</article><article><h3>按原文查找 V1.5.3 错误</h3><div class="scroll"><table>
+<thead>
+<tr>
+<th>终端关键词</th>
+<th>先做什么</th>
+<th>复测成功依据</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>VS Code CLI failed / CLI exit / code.cmd not found</td>
+<td>在原 PowerShell 中执行 Get-Command code.cmd 及 code.cmd --list-extensions --show-versions，与 T04 比较。查子进程 PATH、运行身份和退出码，避免重复安装</td>
+<td>能读取版本清单，扩展启用另验</td>
+</tr>
+<tr>
+<td>Local debugger port unavailable</td>
+<td>停止自己的 VS Code 调试监听，勿结束未知进程</td>
+<td>协议测试显示 7 → 9、240</td>
+</tr>
+<tr>
+<td>running scripts is disabled</td>
+<td>第 04 章查看有效策略，确认组织限制</td>
+<td>严格校验能启动</td>
+</tr>
+<tr>
+<td>Unexpected manifest count / Extra file</td>
+<td>单独解压，报告保留在包外</td>
+<td>63 项零异常</td>
+</tr>
+<tr>
+<td>Missing or empty dump / Hash</td>
+<td>核对数据库目录、文件名和原始哈希</td>
+<td>文件和隔离试导入分别通过</td>
+</tr>
+<tr>
+<td>Review candidate and SHA256</td>
+<td>停止替换，核对源文件、路径与修改记录</td>
+<td>预演能列出原配置和候选哈希</td>
+</tr>
+<tr>
+<td>Modules changed</td>
+<td>比对 PHP、扩展目录和 DLL 构建</td>
+<td>只剩已批准的差异</td>
+</tr>
+<tr>
+<td>TCP reachable, process identity unavailable</td>
+<td>按端口查进程，核实实际程序</td>
+<td>PID 对应目标目录</td>
+</tr>
+<tr>
+<td>SELECT DATABASE() / Configured DB_NAME</td>
+<td>停止站点操作，核对实际连接、库名与表前缀</td>
+<td>两项均通过</td>
+</tr>
+<tr>
+<td>WordPress overall</td>
+<td>查看前面独立项，区分 SKIP、WARN、FAIL</td>
+<td>指定目标后逐一通过</td>
+</tr>
+<tr>
+<td>Report write failed</td>
+<td>选站点外有写权限的目录和新文件名</td>
+<td>报告可导入</td>
+</tr>
+</tbody></table></div>
+</article><div class="end"><strong>完成标准　</strong>复测原失败项，保存原因和解决动作。</div><div class="steps"><a href="#environment-check">上一章 · 开发环境综合验收</a><a href="#quick-start">选择路线</a><a href="#cleanup">下一章 · 临时文件清理与维护</a>
+</div><a class="doc" href="docs/troubleshooting.md">查看 Markdown 原文 ↗</a>　<a class="doc" href="#top">返回顶部 ↑</a></section><section class="chapter" id="cleanup"><div class="kicker">CHAPTER 17</div><h2>临时文件清理与维护</h2><p><strong>开始前</strong>　先停止调试监听，关闭占用测试文件的编辑器窗口。切换到项目之外。禁止根据名称批量删除网站文件。</p>
+<article><h3>清理后复查 · 只读</h3><div class="code"><span class="lang">PowerShell</span><button class="copy" type="button">复制</button><pre><code>.\scripts\check-cleanup.ps1 -XamppRoot &#39;E:\xampp&#39; -WebRoot &#39;E:\xampp\htdocs&#39; -WorkRoot &#39;D:\dev-test&#39;</code></pre></div>
+<p>检查站点根临时入口、工作目录旧测试文件、归档名称、正式哈希和备份哈希。自定义配置可用 -ExpectedHash 指定独立保存的目标哈希。每个站点分别运行。归档内容仍按下文逐文件核实。工具不会删除文件。</p>
+</article><article><h3>盘点与分类</h3><div class="code"><span class="lang">PowerShell</span><button class="copy" type="button">复制</button><pre><code>Set-Location -LiteralPath &#39;D:\dev-test&#39; -ErrorAction Stop
+Get-ChildItem -LiteralPath &#39;E:\xampp\htdocs&#39; -Force | Where-Object Name -Match &#39;^(lc-|php-test|php-smoke|php-env-audit|xdebug-env-check|phpinfo)&#39;
+Get-ChildItem -LiteralPath &#39;E:\xampp\php&#39; -Filter &#39;php.ini*&#39;
+Get-ChildItem -LiteralPath &#39;D:\dev-test&#39; -Force</code></pre></div>
+<ul>
+<li>保留正式 php.ini、最终副本、现用检测工具、应用、日志、共享 tmp、虚拟环境和回滚备份。备份应有第二介质副本。</li>
+<li>测试目录先复制到网站外的独立归档，逐文件核对后再移除原件。目录含链接、其他人文件或业务项目时先停止。</li>
+<li>对自己创建的 PHPInfo、旧检测页和 lc- 临时脚本，核对内容、时间和路径，先预览后逐个移除。WordPress 核心和真实项目不在清理范围内。</li>
+</ul>
+</article><article><h3>示例 · 单个项目归档与比对</h3><p>示例不删除源目录。替换为实际测试项目目录，确保归档目标在项目外且不存在。Composer 两个示例也可分别复用。</p>
+<div class="code"><span class="lang">PowerShell</span><button class="copy" type="button">复制</button><pre><code>&amp; {
+    $ErrorActionPreference=&#39;Stop&#39;
+    $src=&#39;E:\xampp\htdocs\php-test&#39;
+    $dst=Join-Path &#39;D:\dev-test&#39; (&#39;php-test-archive-&#39;+(Get-Date -Format yyyyMMdd-HHmmss))
+    if (Test-Path -LiteralPath $dst) {throw &#39;Archive exists&#39;}
+    if ((Get-Item -LiteralPath $src).Attributes -band [IO.FileAttributes]::ReparsePoint) {throw &#39;Linked project&#39;}
+    $items=@(Get-ChildItem -LiteralPath $src -Force -Recurse)
+    if ($items | Where-Object {$_.Attributes -band [IO.FileAttributes]::ReparsePoint}) {throw &#39;Review links&#39;}
+    Copy-Item -LiteralPath $src -Destination $dst -Recurse -Force
+    $files=@($items | Where-Object {!$_.PSIsContainer})
+    if ($files.Count -ne @(Get-ChildItem -LiteralPath $dst -Force -Recurse -File).Count) {throw &#39;Count mismatch&#39;}
+    foreach ($file in $files) {
+        $copy=Join-Path $dst $file.FullName.Substring($src.Length+1)
+        if ((Get-FileHash -LiteralPath $file.FullName).Hash -ne (Get-FileHash -LiteralPath $copy).Hash) { throw &#39;Hash mismatch&#39; }
+    }
+    Write-Host &quot;Verified $($files.Count) files in $dst&quot;
+}</code></pre></div>
+</article><article><h3>人工收尾</h3><p>打开归档抽查隐藏的 .vscode、依赖锁及示例源码。确认无新修改后，用资源管理器仅移除已验证的原测试目录。对单个临时页面，下面仅模拟操作，审批过准确路径才去掉 -WhatIf。</p>
+<div class="code"><span class="lang">PowerShell</span><button class="copy" type="button">复制</button><pre><code>Remove-Item -LiteralPath &#39;E:\xampp\htdocs\php-smoke\test.php&#39; -WhatIf</code></pre></div>
+<p>使用 Test-Path 验证临时入口消失，检查网站仍正常。按第 18 章复核配套文件哈希，并比对实际使用的配置和对应备份。个人配置有意变更时保存新的私人基线。</p>
+</article><article><h3>本版测试材料登记表</h3><div class="scroll"><table>
+<thead>
+<tr>
+<th>来源</th>
+<th>可能创建的位置</th>
+<th>处理</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>05、06</td>
+<td>D:\dev-test\python-test、node-test</td>
+<td>核对自建项目再归档；勿误删真实项目与 .venv.previous-*</td>
+</tr>
+<tr>
+<td>07</td>
+<td>个人新克隆目录、verify-recovery 分支</td>
+<td>核对未提交内容和远端，分支另行管理</td>
+</tr>
+<tr>
+<td>10、12</td>
+<td>htdocs\php-smoke、php-test</td>
+<td>归档、比对后清除自建测试入口</td>
+</tr>
+<tr>
+<td>11</td>
+<td>用户主目录的 composer-demo、composer-restore-demo</td>
+<td>保留两个依赖文件及测试证据，分别归档</td>
+</tr>
+<tr>
+<td>13、14</td>
+<td>测试媒体、临时 index.html、试导入库、临时 URL 常量</td>
+<td>逐站确认，数据库另行备份和审批</td>
+</tr>
+<tr>
+<td>15</td>
+<td>各站根目录的 lc-<em>.php、临时目录的 lc-</em>.tmp</td>
+<td>检查时间和内容，确认工具已经退出；勿清空共享会话</td>
+</tr>
+<tr>
+<td>15</td>
+<td>TEMP 下的 dev-environment-reports、php-check-*.json 和下载目录中的进度</td>
+<td>私人归档，排除仓库</td>
+</tr>
+<tr>
+<td>10</td>
+<td>php.ini.before-<em>、rollback-</em>、失败遗留 tmp</td>
+<td>保留可回滚副本，查明失败后再处理临时文件</td>
+</tr>
+</tbody></table></div>
+</article><div class="end"><strong>完成标准　</strong>临时入口移除，归档可读，站点仍正常，备份和恢复记录齐全。</div><div class="steps"><a href="#troubleshooting">上一章 · 故障排查与解决方法</a><a href="#quick-start">选择路线</a><a href="#reference">下一章 · 命令速查、资源与版本记录</a>
+</div><a class="doc" href="docs/cleanup.md">查看 Markdown 原文 ↗</a>　<a class="doc" href="#top">返回顶部 ↑</a></section><section class="chapter" id="reference"><div class="kicker">CHAPTER 18</div><h2>命令速查、资源与版本记录</h2><p><strong>开始前</strong>　区分本机历史记录、当前模板与此次恢复的实测值。</p>
+<div class="resources"><a href="configs/recovery-inventory.csv">原机档案空表 ↗</a><a href="SHA256SUMS.txt">文件哈希清单 ↗</a><a href="configs/php/php-final.ini">原机配置快照 ↗</a><a href="configs/php/development.ini.example">PHP 开发片段 ↗</a><a href="configs/php/xdebug.ini.example">Xdebug 配置 ↗</a><a href="examples/php-test/debug.php">断点示例 ↗</a><a href="configs/vscode/launch.json.example">断点监听 ↗</a><a href="configs/vscode/settings-base.json">第一阶段编辑器设置 ↗</a><a href="configs/vscode/settings.json">含 PHP 的设置 ↗</a><a href="configs/vscode/extensions.txt">扩展清单 ↗</a><a href="configs/apache/httpd-vhosts.conf.example">虚拟主机 ↗</a><a href="scripts/README.md">工具索引 ↗</a><a href="docs/validation.md">历史验收记录 ↗</a><a href="CHANGELOG.md">版本记录 ↗</a></div><article><h3>配套文件校验</h3><p>从指南根目录运行，检查发布清单内的文件。哈希用于发现内容变化，还需核对下载来源。只读检查，不将新环境配置强行改回旧值。</p>
+<div class="code"><span class="lang">PowerShell</span><button class="copy" type="button">复制</button><pre><code>.\scripts\verify-package.ps1</code></pre></div>
+</article><article><h3>官方下载与参考</h3><p>下载前核对 Windows 架构、项目版本限制和发布者。原机版本见第 02 章。链接需要联网，指南和示例报告可离线使用。</p>
+<div class="scroll"><table>
+<thead>
+<tr>
+<th>环境</th>
+<th>官方入口</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>基础工具</td>
+<td><a href="https://git-scm.com/download/win">Git</a> · <a href="https://code.visualstudio.com/download">VS Code</a> · <a href="https://learn.microsoft.com/powershell/scripting/install/installing-powershell-on-windows">PowerShell</a></td>
+</tr>
+<tr>
+<td>运行环境</td>
+<td><a href="https://www.python.org/downloads/windows/">Python</a> · <a href="https://nodejs.org/en/download/">Node.js</a> · <a href="https://www.apachefriends.org/download.html">XAMPP</a> · <a href="https://learn.microsoft.com/cpp/windows/latest-supported-vc-redist">VC++ 运行库</a></td>
+</tr>
+<tr>
+<td>PHP 开发</td>
+<td><a href="https://getcomposer.org/download/">Composer</a> · <a href="https://xdebug.org/download">Xdebug</a> · <a href="https://make.wordpress.org/cli/handbook/guides/installing/">WP-CLI</a></td>
+</tr>
+<tr>
+<td>VS Code</td>
+<td><a href="https://code.visualstudio.com/docs/languages/markdown">Markdown 预览</a> · <a href="https://code.visualstudio.com/docs/languages/html">HTML 预览</a> · <a href="https://marketplace.visualstudio.com/items?itemName=ms-vscode.live-server">Live Preview</a></td>
+</tr>
+<tr>
+<td>项目恢复</td>
+<td><a href="https://docs.python.org/3/library/venv.html">venv</a> · <a href="https://docs.npmjs.com/cli/commands/npm-ci/">npm ci</a> · <a href="https://getcomposer.org/doc/01-basic-usage.md">Composer install</a> · <a href="https://developer.wordpress.org/cli/commands/search-replace/">地址替换</a> · <a href="https://httpd.apache.org/docs/2.4/vhosts/examples.html">虚拟主机</a></td>
+</tr>
+</tbody></table></div>
+</article><article><h3>重装后先查路径 · 待验证</h3><div class="code"><span class="lang">PowerShell</span><button class="copy" type="button">复制</button><pre><code>Get-Command python,node,npm,git,code,php,mysql,composer -All | Select-Object Name,Source
+python -c &quot;import sys; print(sys.executable)&quot;
+php --ini
+php -m</code></pre></div>
+</article><article><h3>常用操作 · 待验证</h3><div class="scroll"><table>
+<thead>
+<tr>
+<th>任务</th>
+<th>操作</th>
+<th>判断依据</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>当前项目状态</td>
+<td><code>git status -sb</code>、<code>git remote -v</code></td>
+<td>路径、分支和远程正确</td>
+</tr>
+<tr>
+<td>Python 环境</td>
+<td><code>python -m pip --version</code></td>
+<td>指向当前 .venv</td>
+</tr>
+<tr>
+<td>前端脚本</td>
+<td><code>npm.cmd run</code></td>
+<td>对照 package.json</td>
+</tr>
+<tr>
+<td>PHP 语法</td>
+<td><code>php -l test.php</code></td>
+<td>No syntax errors detected</td>
+</tr>
+<tr>
+<td>PHP 依赖</td>
+<td><code>composer check-platform-reqs</code></td>
+<td>PHP 与扩展满足项目要求</td>
+</tr>
+<tr>
+<td>WordPress</td>
+<td><code>wp --info</code></td>
+<td>解释器和 ini 正确</td>
+</tr>
+<tr>
+<td>预览</td>
+<td>Markdown 按 Ctrl+K 再按 V；HTML 使用 Show Preview</td>
+<td>源码和结果并排核对</td>
+</tr>
+<tr>
+<td>终端停止服务</td>
+<td>前台运行的开发服务器按 Ctrl+C</td>
+<td>确认端口释放</td>
+</tr>
+</tbody></table></div>
+</article><article><h3>2026-12-22 · Windows 联合验收</h3><p>V1.5.4 沿用原机实测的 V1.5.3 检测脚本及配置。报告中的 1.5.3 是检测工具版本。186 条记录含阶段汇总项，计数按明细复算。</p>
+<div class="scroll"><table>
+<thead>
+<tr>
+<th>阶段</th>
+<th align="right">通过</th>
+<th align="right">警告</th>
+<th align="right">失败</th>
+<th align="right">跳过</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>包校验</td>
+<td align="right">1</td>
+<td align="right">0</td>
+<td align="right">0</td>
+<td align="right">0</td>
+</tr>
+<tr>
+<td>Windows Full</td>
+<td align="right">59</td>
+<td align="right">0</td>
+<td align="right">0</td>
+<td align="right">4</td>
+</tr>
+<tr>
+<td>PHP、WordPress 与调试</td>
+<td align="right">118</td>
+<td align="right">0</td>
+<td align="right">0</td>
+<td align="right">3</td>
+</tr>
+<tr>
+<td>清理盘点</td>
+<td align="right">1</td>
+<td align="right">0</td>
+<td align="right">0</td>
+<td align="right">0</td>
+</tr>
+<tr>
+<td>合计</td>
+<td align="right">179</td>
+<td align="right">0</td>
+<td align="right">0</td>
+<td align="right">7</td>
+</tr>
+</tbody></table></div>
+<p>VS Code CLI 及四个扩展版本读取正常，基准扩展 16/16。PHP CLI 和 Web 各 48 项通过。Xdebug 第 7 行至第 9 行，total 为 240。首页、登录页匿名请求均为 HTTP 200。数据库实际连接与配置一致，未提供独立预期库名。</p>
+<p>七项跳过包括 WP-CLI、GitHub 实际认证与推送、全机阶段的 Web PHP / WordPress、Codex、独立库名、WordPress 汇总及人工交互。后续专项已检查 Web PHP 和站点运行。清理盘点不证明外部备份可还原。完整重装、真实数据还原和业务操作仍需目标机器验证。</p>
+</article><article><h3>历史实测 · 2026-12-22 · PHP 专项与清理记录</h3><div class="scroll"><table>
+<thead>
+<tr>
+<th>检查范围</th>
+<th>本机结果</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>Windows XAMPP</td>
+<td>Apache 重启正常，80/443。MySQL 面板端口 3306</td>
+</tr>
+<tr>
+<td>PHP</td>
+<td>8.5.13 TS x64 VS17。CLI 和 apache2handler 共用 E:\xampp\php\php.ini，Asia/Shanghai，扩展各 17/17，47 项无意外差异</td>
+</tr>
+<tr>
+<td>C01–C05</td>
+<td>补建日志目录，双端写入与时区通过。Session 跨请求读写及销毁、临时目录读写、缓存变更 A → B 通过</td>
+</tr>
+<tr>
+<td>Composer</td>
+<td>2.11.4，psr/log 3.0.2。仅复制清单和锁文件后 install、平台检查及自动加载通过。为同机模拟恢复</td>
+</tr>
+<tr>
+<td>Xdebug</td>
+<td>3.5.3，PHP Debug 1.40.2。第 7 行命中，F10 到第 9 行得到 240。最终配置复核了参数，未重复断点测试</td>
+</tr>
+<tr>
+<td>最终检测</td>
+<td>工具 V1.0.1，--full --wp，36 项通过、0 警告、0 失败，退出码 0。WordPress 7.2 首页、内页、后台正常</td>
+</tr>
+<tr>
+<td>C10</td>
+<td>移除 4 个旧文件，3 个项目共 52 个文件经逐文件哈希比对后归档，原目录移除。正式配置、配置副本、工具哈希通过。5 份备份仍在，清理后按名称及大小盘点</td>
+</tr>
+</tbody></table></div>
+<p>归档目录 D:\dev-test\archive-20261222 下保留 php-test（2 个文件）、composer-test 和 composer-restore-test（各 25 个文件）。运行浏览器断点示例时复制回独立测试目录。归档目录无法直接通过 localhost 访问。</p>
+<p>已移除 htdocs 下的 php-env-audit.php、xdebug-env-check.php，以及 D:\dev-test 下的 php-local-check.php 和旧 php.ini。保留 .venv、php-final.ini、php-local-check-1.0.1.php、正式日志及共享临时目录。这里记录的是原机操作，其他机器先盘点，不按同名批量删除。历史工具升级为 V1.2.0，配置保持原机版本，真实项目归档和机器备份未打包。</p>
+</article><article><h3>2026-12-22 · Windows 实机验收与适用范围</h3><p>下表依次为通过、警告、失败、跳过。原机使用 V1.5.1 Hotfix 和联合工具 1.0。V1.5.2 收录这次实测，并改进子进程调用；目前未在重装后的 Windows 上复现整套流程。</p>
+<div class="scroll"><table>
+<thead>
+<tr>
+<th>项目</th>
+<th>实测</th>
+<th>判断</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>T04 Full</td>
+<td>59 / 0 / 0 / 4</td>
+<td>PowerShell 5.1、VS Code 1.151.1，参考扩展 16/16。端口及模块三组测试符合预期。</td>
+</tr>
+<tr>
+<td>T05–T06 合并</td>
+<td>115 / 1 / 0 / 1</td>
+<td>共 117 项。原始明细独立复算与汇总一致。</td>
+</tr>
+<tr>
+<td>T05 PHP</td>
+<td>CLI 48、Web 48 均通过</td>
+<td>8.5.13，17/17 扩展，47 项无意外差异，日志、Session、临时文件和 Web 缓存刷新正常。</td>
+</tr>
+<tr>
+<td>T05 WordPress</td>
+<td>核心 10 项通过；首页、登录页 HTTP 200</td>
+<td>7.2，库名与连接一致、前缀及两个 URL 通过。站点 +00:00，请求时区 UTC，PHP 启动上海。内存 512M，限制常量 40M / 512M。</td>
+</tr>
+<tr>
+<td>T06 自动部分</td>
+<td>7 → 9，total=240，最终价格 220</td>
+<td>调试协议和清理通过。PHP 子进程调用 VS Code CLI 报警。T04 已独立确认安装清单，不据此断言编辑器已激活。</td>
+</tr>
+<tr>
+<td>T06 人工部分</td>
+<td>1 项合并跳过</td>
+<td>历史实测有编辑器断点、首页、内页及后台记录。此次未自动验证编辑器界面、登录后台、布局、媒体上传及真实表单。</td>
+</tr>
+</tbody></table></div>
+<p>版本变动后按实际项目复验。以上只保留汇总，无需把个人报告或数据库提交到仓库。</p>
+</article><article><h3>维护与记录</h3><p>本版为 V1.5.4，联合工具已通过原机实测。跨机器完整恢复仍待复验。历史结果不预填。将本次日期、组件版本、安装来源、跳过原因、待办和回滚位置写入私人档案。更新应用前先备份，确认通过后再更新基线。详见<a href="docs/review-map.md">28 项复验索引</a>、<a href="CHANGELOG.md">版本记录</a>、<a href="docs/validation.md">实测范围</a>及<a href="tests/README.md">回归测试</a>。</p>
+</article><article><h3>GitHub 发布核对</h3><p>在空的临时仓库中放入解压后的内容，包含 .gitignore 和 .gitattributes。按<a href="tests/release.md">发布复验说明</a>检查首次提交和重新克隆。不要在已有工作仓库重复初始化。上传前核对私人文件已排除。核对提交并登记实测边界，建议使用独立标签 v1.5.4。源码、附带的完整 ZIP 和 ZIP 的 SHA-256 分别登记，下载后重新解压校验。</p>
+</article><div class="end"><strong>完成标准　</strong>本次恢复记录可追溯，下一次重装所需资料已在网站目录和仓库之外妥善保存。</div><div class="steps"><a href="#cleanup">上一章 · 临时文件清理与维护</a><a href="#quick-start">选择路线</a>
+</div><a class="doc" href="docs/reference.md">查看 Markdown 原文 ↗</a>　<a class="doc" href="#top">返回顶部 ↑</a></section><footer>Windows Development Environment Guide · V1.5.4 · 2026-12-22</footer></main></div><a id="backTop" hidden href="#top" title="返回顶部" aria-label="返回顶部">↑</a></body></html>

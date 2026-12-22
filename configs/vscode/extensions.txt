@@ -11,3 +11,6 @@ ritwickdey.liveserver
 shd101wyy.markdown-preview-enhanced
 xdebug.php-debug
 yzhang.markdown-all-in-one
+EditorConfig.EditorConfig
+dbaeumer.vscode-eslint
+charliermarsh.ruff

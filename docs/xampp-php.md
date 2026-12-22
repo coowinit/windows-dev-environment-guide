@@ -1,10 +1,59 @@
-# XAMPP / PHP / MariaDB
+# 09 XAMPP 安装与原环境迁移
 
-从服务到 CLI，再到实际项目。
+**开始前**　先按第 13 章隔离已保留的网站，再启动服务。先检查端口和运行库。选择一条路线，不要覆盖已有目录。
 
-## 迁移与服务
+## 选择发行包之前
 
-本次从其他电脑复制 E:\xampp，先备份 htdocs 和数据库（优先逻辑导出，物理复制须停库且版本兼容）。启动 Apache、MySQL；访问 http://localhost/dashboard/ 和 http://localhost/phpmyadmin/。路径不同才考虑备份后运行 setup_xampp.bat。
+需要与原机完全一致时，先找完整的停服副本及对应运行库。仅有网站源码或 SQL 时，在空目录兼容重建，保留备份并记录版本偏差。不要假定一个 XAMPP 安装程序能同时提供本机记录的 Apache、MariaDB、PHP 和 Xdebug。首次部署新项目可跳过旧数据迁移。
+
+## 安装或迁移前
+
+```powershell
+Get-NetTCPConnection -State Listen | Where-Object LocalPort -in 80,443,3306 | Select-Object LocalAddress,LocalPort,OwningProcess
+Get-Service | Where-Object Name -Match 'apache|mysql|maria'
+```
+
+确认冲突进程归属。缺少 VC 运行库时按构建架构从 [Microsoft 运行库说明](https://learn.microsoft.com/en-us/cpp/windows/latest-supported-vc-redist) 获取。无需默认注册为服务。测试前保留未修改的旧目录副本。
+
+## A、B、C 的分界与换盘查找
+
+A 保留旧盘，先做第二份副本，再核对盘符与服务。B 先校验备份并还原到空目录，缺程序或 DLL 时转 C。C 用兼容发行包装到新目录，逐项移植配置。仅有源码时不能恢复文章、账号和媒体。先核对 PHP、数据库和插件兼容范围，保留版本差异清单。
+
+以下只查文件和行号。替换目标根目录和旧根目录，先检查不可读文件。禁止全目录自动替换。历史备份、数据库文件和二进制文件不参与修改。
+
+```powershell
+$root='D:\xampp'
+$conf=@("$root\apache\conf","$root\mysql\bin","$root\php")
+Get-ChildItem -LiteralPath $conf -File -Recurse -Include *.conf,*.ini |
+ Select-String -SimpleMatch 'E:\xampp','E:/xampp' |
+ Select-Object Path,LineNumber
+```
+
+| 位置 | 核对后再启用 |
+|---|---|
+| httpd.conf、httpd-xampp.conf | ServerRoot、DocumentRoot、Directory、PHPIniDir、LoadFile、LoadModule |
+| vhosts、httpd-ssl.conf | 站点、日志、证书和私钥文件路径 |
+| my.ini | basedir、datadir、tmpdir、端口、日志。核实实际加载的配置 |
+| php.ini | ext、Zend 扩展、CA、日志、上传、Session、include_path |
+| Windows 和编辑器 | 服务启动路径、PATH、VS Code PHP 配置、Composer、wp.bat |
+
+修改后先用新路径运行 httpd -d 和 -f 指定根目录及配置做 -t、-S 检查。第 15 章同时传新路径给两个工具。
+
+## 路线 C · 全新安装，待验证
+
+1. 从 [Apache Friends](https://www.apachefriends.org/download.html) 选择 Windows 安装包，先核对生产 PHP 和数据库兼容性。历史 8.5.13 是迁移快照。若所需版本不在下载页，不混换整套 DLL。遇到运行库提示按程序架构和构建要求从微软安装对应 VC++ Redistributable。
+2. 先检查 80、443、3306 占用。保留旧目录、服务配置和 SQL，选择一个全新空目录（示例 `E:\xampp`）。安装 Apache、PHP、MySQL 组件（核对实际 MariaDB 版本）和 phpMyAdmin。FTP、邮件、Tomcat 及注册系统服务按需跳过。
+3. 打开 xampp-control.exe，启动 Apache 和 MySQL。只允许本机访问，核对控制面板状态与日志。访问 http://localhost/dashboard/ 和 <http://localhost/phpmyadmin/>，登录后在 SQL 页执行下方只读查询，记录实际服务器版本。按第 13 章创建独立测试库。
+   
+```sql
+SELECT VERSION(), CURRENT_USER();
+```
+
+4. 跳过迁移段，继续下方 PATH、PHP 扩展和测试流程。若缺少 Dashboard，先确认发行包及文档根目录，用实际 PHP 测试页验收。
+
+## 路线 A / B · 原机保留或整套迁移
+
+本次从其他电脑复制 E:\xampp，先备份 htdocs 和数据库（优先逻辑导出，物理复制须停库且版本兼容）。盘符不同时先调整路径并核对 setup_xampp.bat 是否适用。先完成下方语法检查，再用控制面板启动 Apache 和 MySQL。保留站点无需 Dashboard，完成隔离后再访问。
 
 ```powershell
 & "E:\xampp\apache\bin\httpd.exe" -t
@@ -25,101 +74,17 @@ mysql --version
 mysqldump --version
 ```
 
-## 扩展及参数
+## 浏览器与服务核验
 
-备份 php.ini 后按 configs/php/development.ini.example 修改已有项，不覆盖整个文件。启用 gd、intl、sqlite3、zip；重启 Apache。CLI 的执行时间可能与 Web 不同，使用本地 PHPInfo 核对 Web 值。
-
-```powershell
-php -m
-php -i | Select-String '^(memory_limit|upload_max_filesize|post_max_size|max_execution_time|max_input_time|max_input_vars|date.timezone|display_errors|log_errors|error_reporting|extension_dir) =>'
-```
-
-## PHP 实测
-
-在 E:\xampp\htdocs\php-test 创建 test.php，写入以下代码并保存。
-
-```php
-<?php
-echo "PHP environment OK";
-```
-
-## 终端与浏览器
-
-用 VS Code 打开 php-test 文件夹，新建终端执行；浏览器访问 http://localhost/php-test/test.php，应显示 PHP environment OK。故意删除分号并保存，检查问题面板，再恢复。测试完删除临时目录。
+干净安装用 [Dashboard](http://localhost/dashboard/) 和 [phpMyAdmin](http://localhost/phpmyadmin/)。若根目录已是 WordPress，检查站点映射并按第 10 章使用独立测试页。多站点按第 14 章逐个验证。旧盘上的程序存在不等于服务已注册。服务启动后再核对 PID 和实际端口。
 
 ```powershell
-php -l test.php
-php test.php
+& 'E:\xampp\apache\bin\httpd.exe' -d 'E:\xampp\apache' -f 'conf/httpd.conf' -S
+& 'E:\xampp\php\php.exe' -i | Select-String '^(Architecture|Thread Safety|Compiler|PHP Extension Build|Loaded Configuration File)'
 ```
 
-## 兼容性与安全
+迁移启动失败时查看 apache\logs\error.log、MariaDB 错误日志和 my.ini 路径。如原数据库版本不明，保留完整原件，使用兼容环境导出 SQL 后在新空库恢复，禁止直接覆盖 data。
 
-PHP 8.5 本地运行不代表旧生产版本兼容。按项目设置最低 PHP 版本，恢复 WordPress 后检查后台、图片上传、插件和数据库。XAMPP 仅供本地开发，不对公网开放；PHPInfo 不公开。
+**完成标准**　Apache 与数据库服务稳定，CLI 路径指向目标目录，实际数据库版本与授权账号可核对。
 
-
-## 安装及迁移条件
-
-官方入口：https://www.apachefriends.org/ 。选择与项目兼容且来源可信的版本；本次实际采用从另一台电脑复制的 E:\xampp 完整程序目录，不代表所有版本都可以无条件复制。复制前关闭服务、备份配置及数据；目标机器应满足运行库要求，检查 Windows 服务、端口和绝对路径。路径相同时先测试；路径不同时备份后检查 setup_xampp.bat 是否适用于该发行包，不盲目执行。配置测试可显式指定根目录：
-
-```powershell
-& "E:\xampp\apache\bin\httpd.exe" -d "E:\xampp\apache" -f "E:\xampp\apache\conf\httpd.conf" -t
-```
-
-控制面板启动 Apache 与 MySQL（本次实际为 MariaDB）。默认端口 80/443/3306；自定义端口以实际配置为准。Dashboard 与 phpMyAdmin 能访问是基础验收，不等于网站数据库已恢复。不要对公网暴露本地开发服务。
-
-## PHP 扩展和参数精修
-
-本次 PHP CLI 中 gd、intl、sqlite3、zip 原未启用。先备份 `E:\xampp\php\php.ini`，搜索对应 `;extension=...`，去掉分号（已启用的不重复添加）。若没有配置或 DLL，先核对 PHP 发行包和扩展兼容性，不下载来源不明的 DLL。
-
-```ini
-extension=gd
-extension=intl
-extension=sqlite3
-extension=zip
-```
-
-保存后重启 Apache，CLI 检测：
-
-```powershell
-php -m | Select-String '^(gd|intl|sqlite3|zip)$'
-```
-
-四项实机加载成功：gd 用于图片处理，intl 用于国际化，sqlite3 用于原生 SQLite 接口，zip 用于压缩文件。PDO SQLite 已有。
-
-| 参数 | 修改前 CLI 实测 | 本地开发目标 | 作用 |
-|---|---|---|---|
-| memory_limit | 512M | 512M | 内存限制 |
-| upload_max_filesize | 40M | 256M | 单文件上传 |
-| post_max_size | 40M | 300M | 请求体上限 |
-| max_input_vars | 1000 | 5000 | 表单输入数量 |
-| date.timezone | Europe/Berlin | Asia/Shanghai | 默认时区 |
-| max_execution_time | 0 | 300（Web） | 脚本执行时限 |
-| max_input_time | -1 | 300（Web） | 输入解析时限 |
-| error_reporting | 22527 | E_ALL | 错误报告 |
-| log_errors | On | On | 错误日志 |
-| display_errors | STDOUT（CLI） | On（Web） | 本地错误显示 |
-| display_startup_errors | 未单独记录 | On（本地） | 启动错误显示 |
-
-按 [PHP 配置片段](../configs/php/development.ini.example) 修改已有项，不能覆盖完整 php.ini。CLI 与 Web 值可能不同；通过本地 Dashboard 的 PHPInfo 检查 Loaded Configuration File、Local Value 与扩展。截图仅确认 PHPInfo 可访问，逐项 Web 核验仍需人工确认。错误显示仅限本地开发。
-
-## PHP 项目测试详细流程
-
-在 htdocs 创建一个新的 php-test 目录，VS Code 打开该文件夹，创建 test.php 并保存。终端 → 新建终端，确认路径为该目录，执行 `php -l test.php`（小写 L）及 `php test.php`。预期分别为 No syntax errors detected 和 PHP environment OK。Apache 启动后打开 http://localhost/php-test/test.php，显示相同文本。以上三项已实机通过。故意删除分号、保存并观察问题面板，再恢复，属于尚待独立确认的编辑器自动检测。完成后仅删除自己创建的测试目录。
-
-## 数据库及 WordPress 恢复（建议流程，非本次实测）
-
-优先通过 phpMyAdmin 导出 SQL，或使用与服务器兼容的 mysqldump；重要数据库备份应验证可导入。以下为 CMD 示例，替换用户名、库名与备份路径，不在命令中填写密码：
-
-```cmd
-mysqldump -u YOUR_USER -p --single-transaction YOUR_DATABASE > "D:\private-backups\site.sql"
-```
-
-先创建独立测试库，再使用对应权限账户导入（不要覆盖原生产库）：
-
-```cmd
-mysql -u YOUR_USER -p YOUR_TEST_DATABASE < "D:\private-backups\site.sql"
-```
-
-确保备份目录存在、导出命令成功，检查 SQL 文件与导入结果。`--single-transaction` 主要保证事务型表的一致性；非事务表或并发 DDL 需单独考虑停写等措施。Windows PowerShell 5.1 的重定向编码可能改变 SQL 文件，以上命令使用 CMD。
-
-WordPress 网站文件与数据库成套恢复，核对 wp-config.php、数据库账号权限、站点 URL、固定链接、媒体、插件及主题；迁移 URL 时避免直接替换序列化数据。不要盲目覆盖 mysql/data，也不要将数据库或完整 phpinfo 上传 GitHub。生产 PHP 版本与本地 8.5 不同的项目需独立兼容测试。
+[上一章 · VS Code 安装、配置与扩展](vscode.md)　·　[选择路线](quick-start.md)　·　[下一章 · PHP 配置、扩展与性能优化](php-config.md)

@@ -1,47 +1,90 @@
-# 重装系统后快速恢复指南
+# 01 使用说明与恢复路线选择
 
-本页是操作入口，按顺序执行；遇到细节再进入专项文档。路径以本机实际情况为准，版本是实测快照而不是强制安装版本。
+**开始前**　确认这是本地开发机，保留旧目录和备份。先核对 ZIP，再完整解压并双击 index.html。示例中的路径按机器替换。
 
-| 步骤 | 操作 | 验收标准 | 详细指南 |
-|---|---|---|---|
-| 01 | 检查数据盘、项目、备份 | 项目与 `.git` 完整，SQL 备份可读 | [备份清单](backup-checklist.md) |
-| 02 | 安装 Python | python、pip、venv、requests 测试 | [Python](python.md) |
-| 03 | 安装 Node.js | node、npm、npx、dayjs 测试 | [Node.js](nodejs.md) |
-| 04 | 安装 Git 并认证 | 配置提交身份、检查远程、模拟推送 | [Git](git-github.md) |
-| 05 | 安装 VS Code | 中文界面、13 项参考扩展、配置模板 | [VS Code](vscode.md) |
-| 06 | 检查 PowerShell | npm 与虚拟环境激活成功 | [PowerShell](powershell.md) |
-| 07 | 恢复 XAMPP | Apache、MariaDB、PHP 扩展、PATH、浏览器测试 | [XAMPP](xampp-php.md) |
-| 08 | 恢复已有项目 | 依赖重建、数据库导入、WordPress 实际运行 | 各专项文档 |
-| 09 | 自动检测并人工复核 | 检查 FAIL、WARN 和 SKIP，保留报告 | [检测指南](environment-check.md) |
+## 阅读提示
 
-## 最小终端验收（PowerShell）
+左侧目录随当前章节更新。窄屏点顶部「目录」跳转。顶部细线只表示阅读位置，第 15 章清单单独记录验收。代码默认按宽度折行，点击「自动换行」可切换所有代码框，复制始终保留原文。重新打开首页时可选择继续阅读或忽略。浏览器无法保存本地偏好时，换行选择仅在当前页面有效。
 
-逐条执行；如果 PATH 刚修改，关闭并重新启动终端与 VS Code。
+## 从零开始 · 先验证下载文件
+
+下载 Release 附件，保留原 ZIP。以下示例假设 ZIP 位于 D:\dev-test。先在普通 Windows PowerShell 中运行，核对独立发布信息中的完整哈希。文件名或路径不同先修改第一行。哈希不同就停止，重新取得原附件。GitHub 自动生成的源码压缩包字节不同。
 
 ```powershell
-python --version
-python -m pip --version
-node --version
-npm --version
-npx --version
-git --version
-code --version
-php -v
-mysql --version
-mysqldump --version
+$zip='D:\dev-test\windows-dev-environment-guide-V1.5.4.zip'
+(Get-FileHash -LiteralPath $zip -Algorithm SHA256 -ErrorAction Stop).Hash
 ```
 
-## 最终检查
+确认一致后，用资源管理器解压到空目录，不与旧版合并。切换到包含 index.html 的文件夹。每次开新窗口都重新定位。运行第 15 章联合检查前无需逐一重复各章已完成的检测。
 
-- [ ] Python、Node.js 实际代码及依赖测试。
-- [ ] Git 身份、远程地址与认证；模拟推送不等于实际推送。
-- [ ] VS Code 集成终端及 PHP 保存时错误提示。
-- [ ] Apache 与 MariaDB 启动、phpMyAdmin、本地 PHP 页面、Web PHP 参数核验。
-- [ ] WordPress 实际项目：后台、页面、数据库、媒体上传与关键插件功能。
-- [ ] 在仓库根目录运行以下检测命令，并在 report.html 导入 JSON。
+| 顺序 | 章节 | 进入下一阶段的条件 |
+|---|---|---|
+| 1 | 01–03 | 包已核实，备份批次及缺失项已记录 |
+| 2 | 04 | 终端、权限、实际目录和 PATH 正确 |
+| 3 | 05–08 | 所需语言、编辑器及仓库可用 |
+| 4 | 09–12 | 服务、PHP、依赖、可选调试通过 |
+| 5 | 13–14 | 隔离副本、数据库及媒体对应 |
+| 6 | 15 | 保存综合报告，查看异常及跳过项 |
+| 7 | 16–17 | 修正并复测，临时入口已清理 |
+| 8 | 18 | 私下保存版本、验收记录和回滚位置 |
+
+B 路线缺少旧程序时可直接在第 09 章改走 C。选择路线后勾选「包含多站点」查看第 14 章。第 16 章仍可访问。
+
+## 第一次使用 · 先定位，再校验
+
+完整解压到网站外。打开含 index.html 的文件夹，在资源管理器地址栏输入 powershell 回车。以下命令只读。若第一项为 False，先检查是否多套了一层目录。
 
 ```powershell
-.\scripts\check-environment.ps1 -XamppRoot "E:\xampp" -CheckLocalServices -ReportDirectory "$env:TEMP\dev-environment-reports"
+$Guide = (Get-Location).Path
+Test-Path -LiteralPath .\scripts\verify-package.ps1
+$PSVersionTable.PSVersion
+Get-ExecutionPolicy
+Get-ExecutionPolicy -List
 ```
 
-自动检测不能替代人工验收。Codex 本次安装未成功，属于可选工具，不阻塞恢复。测试完仅删除自己创建的临时项目，正式数据不要删除。
+先检查 MachinePolicy、UserPolicy。受管设备或 AllSigned 环境按组织要求处理。个人机器若为 Restricted 且允许执行本地脚本，可仅在当前窗口运行 `Set-ExecutionPolicy -Scope Process -ExecutionPolicy RemoteSigned`。确认外部哈希、来源及脚本内容后，仅处理本包 scripts 直属的受阻脚本。无下载标记时不做改动。
+
+```powershell
+Get-ChildItem -LiteralPath .\scripts -File -Filter '*.ps1' | ForEach-Object {
+    if (Get-Item -LiteralPath $_.FullName -Stream Zone.Identifier -ErrorAction SilentlyContinue) {
+        Unblock-File -LiteralPath $_.FullName -ErrorAction Stop
+    }
+}
+```
+
+现在执行校验。若无完整汇总，或遇到红色错误，即使旧退出码为 0 也应停止。
+
+```powershell
+.\scripts\verify-package.ps1 -Strict
+$LASTEXITCODE
+```
+
+本版原始目录应为 67 个清单项（加上清单自身共 68 个文件），0 个异常，退出码 0。报告请另存包外。恢复路线筛选突出主要步骤，搜索覆盖全部章节；多站点可单独勾选，排障保留在各路线中。首次验收按第 15 章选择范围，尚未完成 Windows 实测时保留待验证。
+
+## 先选路线，再执行命令
+
+| 手头有什么 | 第一件事 | 恢复顺序 |
+|---|---|---|
+| 准备重装 | [先备份](backup-checklist.md)，在第二介质试读和试导入 | 02 → 03，验证后再重装 |
+| A · 只重装系统，D、E 盘还在 | 记录盘符和目录，保留 .git，不重新初始化 | 02 → 04–08 → 09 迁移 → 10–13 → 15 |
+| B · 换电脑，有成套备份 | 核对文件和 SQL 是否来自同一批，先在副本操作 | 02–08 → 09 迁移或新装 → 10–13 → 15 |
+| C · 全新电脑，只有源码 | 先找回依赖锁、环境变量、数据库和上传文件 | 02 → 04–08 → 09 新装 → 10–13 → 15 |
+| 多站点 | 第 13 章先完成隔离，按第 14 章创建域名映射 | 13 → 14 → 每站分别验收 |
+| 环境已可用 | [综合验收](environment-check.md)或[按症状查找](troubleshooting.md) | 15 → 16 → 17 |
+
+没有 SQL、上传文件或未推送的代码时，只能恢复现有资料覆盖的部分。不要用空站覆盖原站。无法确认生产连接是否隔离时停在第 13 章的首次访问之前。
+
+## 重装后快速入口
+
+1. [确认盘符和版本](environment-baseline.md)，[核对 PATH](powershell.md)。没有 E 盘先确定实际安装根目录。
+2. 逐项恢复 [Python](python.md)、[Node](nodejs.md)、[Git](git-github.md)、[编辑器](vscode.md)。没有对应项目可跳过语言模块。
+3. [启动服务](xampp-php.md) → [PHP 基础配置](php-config.md) → [Composer](php-tools.md) → [可选断点](xdebug.md)。此时先做第 15 章纯 PHP 检查。
+4. [恢复站点](wordpress.md)，必要时[建立多站点](sites.md)。最后[检查实际功能](environment-check.md)、[清理临时页面](cleanup.md)、[保存恢复记录](reference.md)。
+
+## 阅读约定
+
+在 PowerShell 中先用 Set-Location 切换到解压后含 index.html 的目录，脚本示例均以此为起点。每个代码框标注执行环境。CMD 与 PowerShell 不混用，INI、JSON、PHP 代码写入指定文件。占位符 YOUR_…、OWNER、REPO 和示例盘符必须替换。复制整段之前先读完，出现失败停止本段。安装器、依赖、远程认证需要网络，阅读指南与查看示例报告可离线完成。
+
+**完成标准**　能说明选择哪条路线、恢复目标及仍缺的资料。
+
+[选择路线](quick-start.md)　·　[下一章 · 原机环境档案与目录规划](environment-baseline.md)

@@ -2,6 +2,12 @@
 node_modules/
 __pycache__/
 .env
+.env.*
+!.env.example
+wp-config.php
+*.pem
+*.key
+*.pfx
 *.backup
 *.local.json
 
@@ -14,8 +20,20 @@ __pycache__/
 /backups/
 /private/
 **/environment-*.json
-**/environment-*.md
+**/environment-????????-??????-???.md
+!docs/environment-*.md
 !examples/environment-report.json
 !tests/fixtures/*.json
 *.sql
 *.bak
+
+*.sql.gz
+.venv.previous-*/
+php-check-*.json
+recovery-progress*.json
+
+finish.json
+php.json
+combined.json
+cleanup.txt
+windows-recovery-153/

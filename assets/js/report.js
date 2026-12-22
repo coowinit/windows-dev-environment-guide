@@ -1,13 +1,24 @@
 'use strict';
+let current=null;
 const $=id=>document.getElementById(id);
 const states=['PASS','WARN','FAIL','SKIP'];
 const labels={PASS:'通过',WARN:'警告',FAIL:'失败',SKIP:'跳过'};
-const categories=['PowerShell','Python','Node.js','Git / GitHub','VS Code','PHP / XAMPP / MariaDB','AI 开发环境','其他'];
-let current=null;
-function category(name){if(/^(PowerShell|Execution policy)/i.test(name))return categories[0];if(/^(Python|pip\b)/i.test(name))return categories[1];if(/^(Node|npm\b|npx\b)/i.test(name))return categories[2];if(/^Git/i.test(name))return categories[3];if(/^(VS Code|Extension )/i.test(name))return categories[4];if(/^(PHP|XAMPP|Apache|MariaDB|Database dump|Web PHP|Local service)/i.test(name))return categories[5];if(/^Codex/i.test(name))return categories[6];return categories[7];}
+const mapping=[
+ [/^(PowerShell|Execution policy|Selected modules|Package|Windows suite)/i,'Windows / PowerShell'],
+ [/^(Python|pip\b)/i,'Python'],[/^(Node|npm\b|npx\b)/i,'Node.js'],[/^Git/i,'Git / GitHub'],
+ [/^(VS Code|Extension )/i,'VS Code'],[/^(PHP WordPress|WordPress|WP-CLI|Web PHP \/ WordPress)/i,'WordPress'],
+ [/^(Xdebug|PHP Xdebug|Debug sample|PHP module xdebug)/i,'Xdebug'],
+ [/^(Apache|Web PHP|PHP WEB|Local service)/i,'Apache / Web PHP'],
+ [/^(MariaDB|Database)/i,'MariaDB'],[/^Composer/i,'Composer'],[/^Manual/i,'人工验收'],
+ [/^(PHP Cleanup|Cleanup)/i,'清理'],[/^XAMPP/i,'XAMPP'],[/^PHP/i,'PHP CLI'],[/^Codex/i,'AI 开发环境']];
+const categories=[...mapping.map(m=>m[1]),'其他'];
+function category(name,detail=''){
+ if(/^PHP (CLI|WEB)$/i.test(name)&&/^Xdebug\b/i.test(detail))return 'Xdebug';
+ return mapping.find(m=>m[0].test(name))?.[1]||'其他';
+}
 function el(tag,text,cls){const n=document.createElement(tag);if(text!==undefined)n.textContent=text;if(cls)n.className=cls;return n;}
 function tally(rows){const s={PASS:0,WARN:0,FAIL:0,SKIP:0};rows.forEach(r=>s[r.Status]++);return s;}
-function parse(raw){const d=JSON.parse(raw.replace(/^\uFEFF/,''));if(!d||typeof d!=='object'||typeof d.Version!=='string'||typeof d.GeneratedAt!=='string'||!Array.isArray(d.Results)||!d.Results.length||d.Results.length>10000)throw Error('报告结构不符合要求。');const rows=d.Results.map((r,i)=>{if(!r||typeof r.Name!=='string'||!r.Name.trim()||!states.includes(r.Status)||typeof r.Detail!=='string'||typeof r.Advice!=='string')throw Error('第 '+(i+1)+' 条检测记录格式不正确。');return {...r,category:category(r.Name)};});const summary=tally(rows);return {version:d.Version,time:d.GeneratedAt,rows,summary,mismatch:states.some(s=>d.Summary?.[s]!==summary[s])};}
+function parse(raw){const d=JSON.parse(raw.replace(/^\uFEFF/,''));if(!d||typeof d!=='object'||typeof d.Version!=='string'||typeof d.GeneratedAt!=='string'||!Array.isArray(d.Results)||!d.Results.length||d.Results.length>10000)throw Error('报告结构不符合要求。');const rows=d.Results.map((r,i)=>{if(!r||typeof r.Name!=='string'||!r.Name.trim()||!states.includes(r.Status)||typeof r.Detail!=='string'||typeof r.Advice!=='string')throw Error('第 '+(i+1)+' 条检测记录格式不正确。');return {...r,category:category(r.Name,r.Detail)};});const summary=tally(rows);return {version:d.Version,time:d.GeneratedAt,rows,summary,mismatch:states.some(s=>d.Summary?.[s]!==summary[s])};}
 function message(t,error=false){$('message').textContent=t;$('message').className=error?'error-message':'';}
 function bar(rows){const n=el('div',undefined,'stack');const s=tally(rows);for(const k of states){if(s[k]){const p=el('span',undefined,k.toLowerCase());p.style.width=(100*s[k]/rows.length)+'%';n.append(p);}}return n;}
 function fillTable(body,rows){body.replaceChildren();for(const r of rows){const tr=el('tr');const name=el('td',r.Name);name.append(el('span',r.category,'advice'));const status=el('td');status.append(el('span',r.Status+' '+labels[r.Status],'status-label '+r.Status.toLowerCase()));const detail=el('td',r.Detail);if(r.Advice)detail.append(el('span',r.Advice,'advice'));tr.append(name,status,detail);body.append(tr);}}

@@ -1,6 +1,6 @@
-# VS Code 配置
+# 08 VS Code 安装、配置与扩展
 
-统一编辑器，精简扩展，保护历史代码。
+**开始前**　使用普通用户安装。所有扩展按项目需要选择，历史清单只用于复原参考。
 
 ## 安装
 
@@ -12,28 +12,6 @@ where code
 code --list-extensions
 ```
 
-## 扩展管理
-
-使用 configs/vscode/extensions.txt 的 13 项清单。Ctrl+Shift+X 搜索 ID 安装；网络不稳定时逐个安装。设置同步可能恢复旧扩展，清理前暂停同步。
-
-```cmd
-code --install-extension ms-ceintl.vscode-language-pack-zh-hans
-code --list-extensions
-```
-
-## 配置替换
-
-关闭 VS Code，备份 %APPDATA%\Code\User\settings.json，再复制模板到该目录。模板 PHP 路径按机器修改。保留手动格式化与工作区信任；项目级配置优先。
-
-## 备份扩展（CMD）
-
-将清单保存至当前目录。
-
-```cmd
-code --list-extensions > vscode-extensions.txt
-```
-
-
 ## 中文化与设置同步
 
 1. 普通用户安装 VS Code，保留 Add to PATH 和右键打开文件夹选项。
@@ -43,51 +21,90 @@ code --list-extensions > vscode-extensions.txt
 
 本次同步恢复了历史扩展，经过人工评审，将 26 项精简为 13 项。不是所有用户都需要卸载同样的扩展。
 
-| 扩展 | 用途 |
-|---|---|
-| Chinese Language Pack | 中文界面 |
-| Prettier | HTML/CSS/JS/JSON 格式化 |
-| PHP Intelephense | PHP 提示及格式化 |
-| PHP Debug | 配合 Xdebug（本次未配置 Xdebug） |
-| Python | Python 开发 |
-| Pylance | Python 智能提示 |
-| Python Debugger | Python 调试 |
-| Python Environments | 项目环境管理 |
-| PowerShell | PowerShell 编辑 |
-| Live Server | 静态 HTML 预览，不解析 PHP |
-| Postman | API 测试 |
-| Markdown Preview Enhanced | Markdown 预览 |
-| Markdown All in One | Markdown 编辑 |
 
-完整 ID 见 [扩展清单](../configs/vscode/extensions.txt)。先检查扩展，再按需通过图形界面卸载或使用 `code --uninstall-extension 扩展ID`；不要批量移除不认识的扩展。网络不稳定时逐个安装。
+## 核对扩展，按需安装
 
-## 用户配置操作与关键原则
+| 名称 | 扩展 ID（前缀为发布者 ID） | 用途 | 状态 |
+|---|---|---|---|
+| Intelephense | bmewburn.vscode-intelephense-client | PHP 补全 | 原机记录 |
+| Prettier | esbenp.prettier-vscode | 手动格式化 | 原机记录 |
+| 简体中文 | ms-ceintl.vscode-language-pack-zh-hans | 界面 | 原机记录 |
+| Python Debugger | ms-python.debugpy | 断点 | 原机记录 |
+| Python | ms-python.python | 解释器 | 原机记录 |
+| Pylance | ms-python.vscode-pylance | 类型 | 原机记录 |
+| Python Environments | ms-python.vscode-python-envs | 环境选择 | 原机记录 |
+| PowerShell | ms-vscode.powershell | 脚本 | 原机记录 |
+| Postman | postman.postman-for-vscode | 接口调试 | 原机记录 |
+| Live Server | ritwickdey.liveserver | 静态网页 | 原机记录 |
+| Markdown Preview Enhanced | shd101wyy.markdown-preview-enhanced | 增强预览 | 原机记录 |
+| PHP Debug | xdebug.php-debug | Xdebug 监听 | 原机记录 |
+| Markdown All in One | yzhang.markdown-all-in-one | 编辑 | 原机记录 |
+| EditorConfig | EditorConfig.EditorConfig | 缩进 | 原机已安装 |
+| ESLint | dbaeumer.vscode-eslint | JS 规则 | 原机已安装 |
+| Ruff | charliermarsh.ruff | Python 规则 | 原机已安装 |
 
-Ctrl+Shift+P → Preferences: Open User Settings (JSON)（打开用户设置 JSON）。不是默认设置或工作区设置。先保存并关闭 VS Code，Win+R 输入 `%APPDATA%\Code\User`，备份原 settings.json；再合并或替换为 [参考模板](../configs/vscode/settings.json)，重启并检查警告。清理 Postman 临时指令位置、旧 AI 扩展设置时只删除确认无用的配置，不删除整个用户目录。
+用扩展面板搜索 @id: 加完整 ID。脚本默认只列出现有与缺少的扩展。从指南根目录执行。
 
-| 设置 | 目的 |
-|---|---|
-| editor.fontSize / lineHeight | 15 / 24，阅读舒适 |
-| editor.minimap.enabled | 关闭缩略图 |
-| editor.tabSize / detectIndentation | 默认 4 空格，允许识别原项目缩进 |
-| files.encoding | UTF-8 |
-| files.autoSave / editor.formatOnSave | 关闭，避免历史项目无意改动 |
-| editor.defaultFormatter | 各语言独立指定工具 |
-| search.exclude / files.watcherExclude | 排除依赖及缓存目录 |
-| security.workspace.trust.untrustedFiles | prompt，保留安全确认 |
-| git.confirmSync / git.enableSmartCommit | 同步确认开启，Smart Commit 关闭 |
-| terminal.integrated.defaultProfile.windows | PowerShell |
-
-PHP 路径按机器调整：
-
-```json
-{
-    "php.validate.enable": true,
-    "php.validate.executablePath": "E:/xampp/php/php.exe",
-    "php.validate.run": "onSave"
-}
+```powershell
+.\scripts\install-extensions.ps1
+code --list-extensions --show-versions
 ```
 
-以上仅为合并片段；不要覆盖整个 settings.json。项目 `.vscode/settings.json` 可设置目标 PHP 版本、解释器等；生产兼容性以实际服务器为准。
+仅在准备安装全部参考扩展时加 -Install。脚本跳过已有 ID，安装后复查并汇总缺失项。安装成功后还需按项目确认启用与信任状态。
 
-打开项目：文件 → 打开文件夹；终端 → 新建终端，确认当前目录。PHP 用 XAMPP 浏览器入口，不用 Live Server 解析 PHP。完整测试见 [XAMPP](xampp-php.md)。
+```powershell
+.\scripts\install-extensions.ps1 -Install
+```
+
+## 从个人清单恢复
+
+第 03 章保存的每行应为 publisher.extension@版本。先预览差异。去掉 -Pin 可兼容只含 ID 的清单，保留已安装版本。指定版本可能改变当前版本，先核对，缺失版本不要自动降级。若历史版本下架，记录例外，在副本验证可用版本后再调整私人清单。
+
+```powershell
+$list='F:\private-backup\settings\extensions-versioned.txt'
+.\scripts\install-extensions.ps1 -ListPath $list -Pin
+```
+
+需要按清单恢复时，在已审阅的命令末尾加 -Install。安装后重开 VS Code，再用上述预览核对；失败检查 CLI、网络和指定版本可用性。个人清单与第 15 章默认的 16 项参考扩展分别记录。
+
+## 第一阶段 · 通用配置
+
+关闭编辑器，备份 %APPDATA%\Code\User 中原有的 settings.json、keybindings.json 和 snippets。打开命令面板，选择 Preferences: Open User Settings (JSON)，按需合并 [基础设置](../configs/vscode/settings-base.json)。默认手动格式化。核对项目 .vscode/settings.json 和工作区设置是否覆盖用户设置。终端中检查 $PSVersionTable，默认配置文件不可用时用“终端 → 选择默认配置文件”选择已安装的版本。
+
+在新建 HTML 测试文件中输入一段未排版的标记，手动格式化并检查差异。按第 05 章选择 Python 解释器。VS Code 可用后再设置 Git 编辑器，返回第 07 章进行可选的真实推送测试。PHP 路径留到第 10 章。
+
+## 三个新增扩展 · 安装已验证
+
+原机已安装 EditorConfig 0.18.2、ESLint 3.0.34 和 Ruff 2026.102.0。编辑器中的规则效果另验。先核对设置同步结果，按需逐行安装。保持手动格式化，旧项目先看 Git 差异。
+
+```powershell
+code --install-extension EditorConfig.EditorConfig
+code --install-extension dbaeumer.vscode-eslint
+code --install-extension charliermarsh.ruff
+```
+
+| 工具 | 使用及验证 |
+|---|---|
+| EditorConfig | 新项目可将 [模板](../configs/editorconfig.example) 复制为 .editorconfig。已有规则先合并。打开新建 JS 和 PHP 文件，核对状态栏缩进。 |
+| ESLint | 在已有 ESLint 依赖和规则的可信项目中恢复依赖，核对输出面板与项目 lint 脚本。Prettier 继续负责排版。 |
+| Ruff | 选择项目 .venv 解释器。在空测试文件写入未使用的 import os，默认规则下应提示 F401。格式化时选择一个提供程序。 |
+
+## Markdown 与 HTML 预览 · 待验证
+
+直接用本仓库验收。VS Code 打开解压后的整个根目录，先打开 README.md。按 **Ctrl+Shift+V** 预览，或 **Ctrl+K 再按 V** 并排查看。快捷键冲突时用命令面板选择 Markdown: Open Preview to the Side。已有 Markdown Preview Enhanced 可用于高级预览，无需重复安装。
+
+打开 index.html，点击 Show Preview 或右键 Open in Integrated Browser（支持此功能的版本）。将预览标签拖到右侧。没有入口时直接用浏览器本地打开。不要把含配置快照的指南根目录作为静态站点发布。确认样式、左侧目录、复制按钮和 report.html 示例均可用。
+
+## 可选扩展
+
+[可选清单](../configs/vscode/extensions-optional.txt)仅记录原机额外三项，不计入默认 16 项。
+
+| 名称 | 实测版本 | 用途 |
+|---|---|---|
+| Live Preview | 0.4.20 | 静态预览 |
+| OpenAI Codex | 26.1215.61830 | AI 辅助开发 |
+| WordPress Toolbox | 1.3.16 | WordPress 开发辅助 |
+
+**完成标准**　语言、扩展、用户与项目配置、解释器和预览通过。PHP 单独验收。
+
+[上一章 · Git 与 GitHub](git-github.md)　·　[选择路线](quick-start.md)　·　[下一章 · XAMPP 安装与原环境迁移](xampp-php.md)

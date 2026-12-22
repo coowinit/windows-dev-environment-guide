@@ -1,3 +1,11 @@
+# V1.5.4 回归入口
+
+从包根运行 node tests/guide.test.cjs、node tests/report-parser.test.cjs 以及 .\tests\recovery.ps1。后者仅在临时目录模拟扩展错误、媒体缺失、只读清理和模块组合，完成后删除自己生成的夹具。Windows 综合验收见第 15 章，克隆复验见 release.md。
+
+## 历史范围 · V1.5.0 离线回归
+
+执行 `node tests/guide.test.cjs` 检查链接、锚点、扩展、模板、工具版本和验收清单结构。浏览器手测时切换基础、完整和自选模块，测试复制、刷新及重置。Windows 脚本和打印应在目标机器复核。
+
 # v1.1.0 发布前回归测试
 
 ## 自动化数据层测试

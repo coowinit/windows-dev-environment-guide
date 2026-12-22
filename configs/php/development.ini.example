@@ -14,3 +14,12 @@ extension=gd
 extension=intl
 extension=sqlite3
 extension=zip
+
+; Verify paths and create the log directory before testing.
+error_log="E:\xampp\php\logs\php_error_log"
+upload_tmp_dir="E:\xampp\tmp"
+session.save_path="E:\xampp\tmp"
+opcache.enable=1
+opcache.enable_cli=0
+opcache.validate_timestamps=1
+opcache.revalidate_freq=0

@@ -1,0 +1,14 @@
+# 待验证 · 只合并项目需要的规则
+root = true
+
+[*]
+charset = utf-8
+insert_final_newline = true
+
+[*.{js,css,html,json}]
+indent_style = space
+indent_size = 2
+
+[*.{php,py}]
+indent_style = space
+indent_size = 4
